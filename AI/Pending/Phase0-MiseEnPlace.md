@@ -4,9 +4,10 @@ Goal: une page vide installable avec connexion fonctionnelle, sur le vrai héber
 Docs written: `CLAUDE.md`, `AI/Architecture.md`, `js/CLAUDE.md`, `css/CLAUDE.md`, `supabase/CLAUDE.md`, `tests/CLAUDE.md`.
 
 ## Supabase
-- [ ] À vérifier à la main dans le tableau de bord, sur les **deux** projets : limitation des tentatives de connexion activée ; mot de passe 8 caractères minimum ; limites de l'offre gratuite (stockage, bande passante, mise en pause).
-- [ ] Bucket `justificatifs` privé (phase 2, mais à créer privé dès le départ).
-- [ ] Créer le premier compte administrateur : Félicien s'inscrit dans l'appli en ligne avec le code, puis promotion par SQL sur le projet réel (`role = 'admin'`, `status = 'valide'`, `is_treasurer = true`).
+- [ ] À vérifier à la main dans le tableau de bord, sur les **deux** projets : (mot de passe 8 caractères minimum : fait) limitation des tentatives de connexion activée ; limites de l'offre gratuite (stockage, bande passante, mise en pause).
+- [x] Bucket `justificatifs` privé : migration `0003` appliquée sur le projet **réel**.
+- [x] `0003` appliquée sur le projet **test** le 2026-11-22 (bucket privé vérifié).
+- [x] Premier compte administrateur : compte de Félicien promu par SQL sur le projet réel le 2026-11-22 (`admin`, `valide`, `is_treasurer`), prénom corrigé. À vérifier : connexion dans l'appli en ligne.
 
 ## Test dans un vrai Chromium (après déploiement)
 - [ ] Pousser sur `main` (sur demande de Félicien) pour que `https://ape-eycheil.github.io/app/` serve la nouvelle version.
@@ -15,4 +16,4 @@ Docs written: `CLAUDE.md`, `AI/Architecture.md`, `js/CLAUDE.md`, `css/CLAUDE.md`
 
 ## Vérifier
 - [ ] Ouverture sur Android et iPhone, ajout à l'écran d'accueil (icônes PNG), connexion d'un compte validé, refus d'un compte en attente.
-- [ ] `supabase/tests/` : un compte en attente ne lit rien (vérifié à la main sur le test le 2026-10-25, pas encore écrit en SQL).
+- [x] `supabase/tests/0001_profiles_rls.sql` écrit ; 10/10 `ok` sur le projet réel et sur le projet test le 2026-11-22 (`rollback` vérifié, aucun compte restant). Script corrigé : `grant` de la table temporaire aussi à `anon`.

@@ -1,6 +1,6 @@
 # Cahier des charges — Appli d'organisation de l'APE d'Eycheil
 
-Version 0.2 — 2026-10-23 (v0.1 le même jour ; v0.2 : dépôt créé, décisions de Félicien intégrées, voir §14). Rédigé à partir des échanges avec Félicien (trésorier) et de l'analyse des groupes WhatsApp A et B. Contexte, besoins et décisions : [../synthese/besoins-et-outil-appli.md](../synthese/besoins-et-outil-appli.md).
+Version 0.3 — 2026-10-26 (v0.1 le 2026-10-23 ; v0.2 : dépôt créé, décisions de Félicien intégrées, voir §14 ; v0.3 : module trésorerie §5.13). Rédigé à partir des échanges avec Félicien (trésorier) et de l'analyse des groupes WhatsApp A et B. Contexte, besoins et décisions : [../synthese/besoins-et-outil-appli.md](../synthese/besoins-et-outil-appli.md).
 Les points marqués **[À VALIDER]** ne sont pas tranchés ; les points marqués **[À VÉRIFIER]** sont des informations externes (tarifs, limites) à contrôler au moment du choix.
 
 ---
@@ -17,7 +17,7 @@ Offrir au bureau et aux parents impliqués dans l'APE **un seul endroit** pour o
 ## 2. Périmètre
 **Dans le périmètre :** événements, tâches, listes (courses, matériel), dépenses et justificatifs, présence (RSVP), créneaux de bénévoles, sondages et décisions, contacts/fournisseurs, comptes avec validation manuelle, export.
 
-**Hors périmètre (v1) :** paiement en ligne, comptabilité complète (le journal reste le livre de comptes), envoi automatique de messages WhatsApp, application dans les boutiques (Google Play / App Store), gestion des adhésions, stockage de mots de passe d'autres services (accès bancaires, comptes d'événements : jamais dans l'appli).
+**Hors périmètre (v1) :** paiement en ligne, comptabilité complète (le journal reste le livre de comptes ; le module trésorerie §5.13 le complète sans le remplacer), rapprochement bancaire automatique (aucune connexion à la banque), génération du bilan annuel et des CERFA (obtenus par export, §5.13), envoi automatique de messages WhatsApp, application dans les boutiques (Google Play / App Store), gestion des adhésions, stockage de mots de passe d'autres services (accès bancaires, comptes d'événements : jamais dans l'appli).
 
 ## 3. Utilisateurs et rôles
 Public : le bureau et les parents d'élèves impliqués dans l'APE. Accès réservé aux personnes de l'école. Environ 10 à 30 comptes.
@@ -135,6 +135,18 @@ WhatsApp n'a pas d'envoi automatique gratuit. À la place : **bouton « Copier l
 - Changer le code d'invitation.
 - Journal d'activité (connexions refusées, validations, vérifications de dépenses, exports).
 
+### 5.13 Trésorerie : « tout au même endroit » pour le trésorier (P2, phases 2 et 3)
+Objectif : le trésorier gère factures, caisses d'événement, remboursements et budgets dans l'appli, sans que l'appli devienne un logiciel de comptabilité. Le détail des dépenses et justificatifs reste au §5.5.
+- **Accès :** module réservé au trésorier (écriture) ; le bureau et les administrateurs le voient en **lecture seule** ; les membres ne voient que leurs propres dépenses (§5.5). Règles de sécurité (RLS) écrites et testées **avant** les écrans.
+- **Caisse d'événement :** par événement, fonds de caisse de départ, ventes et recettes saisies le jour J (mobile, saisie rapide), comptage de fin, **écart** calculé, dépôt en banque. Alimente `tresorerie/journal.csv` à l'export. Utilisable avant le loto (mars 2027).
+- **Remboursements à faire :** vue par personne (qui a avancé quoi, total dû, statut), reprise de `tresorerie/a-regulariser.md`. Un remboursement ne se marque payé que sur confirmation du trésorier.
+- **Budget prévisionnel vs réel par événement :** lignes prévues, réalisé issu des dépenses et de la caisse, total et écart. Reprise de `tresorerie/budget-vide-ta-chambre-2026.md`.
+- **Exports pour le bilan :** CSV (format de `journal.csv`) et lot de justificatifs ; le bilan annuel et les CERFA se font hors de l'appli (Excel/PDF) à partir de ces données.
+- **Jamais dans l'appli :** IBAN, codes bancaires, identifiants, chéquier. Pas de connexion à la banque : la **référence de relevé** est saisie à la main.
+- **Continuité :** export complet (CSV + justificatifs) permettant la passation à un successeur et le départ vers un autre service si l'offre gratuite change (§7.3).
+- **Mobile d'abord** pour la saisie et la photo des justificatifs ; les tableaux de synthèse (budget, bilan) sont pensés pour l'ordinateur.
+- *Critère :* après le loto, le trésorier obtient en moins de 10 minutes la caisse (écart compris), les remboursements à faire et l'export CSV, sans ressaisie.
+
 ## 6. Modèle de données (proposition)
 Toutes les tables ont `id`, `created_at`, `updated_at`, `created_by`.
 
@@ -151,6 +163,9 @@ Toutes les tables ont `id`, `created_at`, `updated_at`, `created_by`.
 | `list_items` | list_id, libellé, quantité, unité, magasin, assigné, statut, prix_estimé, expense_id |
 | `expenses` | event_id, date_achat, montant, fournisseur, description, payeur_id (ou « asso »), mode_remboursement, statut, remboursé, date_remboursement, référence_relevé, note_trésorier, vérifié_par/le |
 | `expense_files` | expense_id, chemin du fichier (stockage privé), taille |
+| `cash_sessions` | event_id, fonds_départ, comptage_final, écart, déposé_banque (oui/non, date), clôturé_par/le |
+| `cash_entries` | cash_session_id, type (vente, recette, dépense espèces), libellé, montant, heure |
+| `budget_lines` | event_id, libellé, catégorie, type (recette, dépense), montant_prévu |
 | `shifts` | event_id, titre, début, fin, nombre_requis, notes |
 | `shift_signups` | shift_id, profile_id |
 | `polls`, `poll_options`, `poll_votes` | sondages |
@@ -220,7 +235,7 @@ Calendrier à ajuster ; objectif : appli stable avant le loto (mars 2027). Un pr
 | **0. Mise en place** | §9 : organisation, base, hébergement, squelette PWA, règles de sécurité de base | Page vide installable, connexion |
 | **1. Socle (MVP)** | Comptes + validation, administration, événements, tâches, présence | Remplace `taches/suivi.md` pour le bureau |
 | **2. Argent et courses** | Listes, dépenses + photos, vérification/pointage, export CSV, résumé WhatsApp, impression | Usage par tous pour les achats |
-| **3. Bénévoles** | Créneaux, sondages, décisions, comptes rendus | Planning des bénévoles du loto |
+| **3. Bénévoles et caisse** | Créneaux, sondages, décisions, comptes rendus ; **caisse d'événement, remboursements par personne, budget prévisionnel vs réel (§5.13)** | Planning des bénévoles et caisse du loto |
 | **4. Compléments** | Contacts, matériel, calendrier, hors ligne, notifications | Confort |
 
 Repères : fin 2026 = phase 1 testée par le bureau ; janvier-février 2027 = phases 2 et 3 ; février = ouverture aux parents impliqués ; mars = loto, premier test en grandeur nature.
@@ -261,6 +276,9 @@ Repères : fin 2026 = phase 1 testée par le bureau ; janvier-février 2027 = ph
 - Justificatifs : transmis au trésorier, supprimés de l'appli une fois récupérés.
 - Date du loto 2027 : pas encore connue.
 - Tous les comptes (GitHub, base de données) sont au nom de Félicien, seul propriétaire/administrateur.
+
+**Décidé le 2026-10-26 (Félicien)**
+- Module trésorerie dans l'appli (§5.13) : caisse d'événement, remboursements, budget par événement, exports. Par étapes, sans devenir un logiciel de comptabilité ; bilan annuel et CERFA hors appli, par export.
 
 **Reste à trancher**
 1. Le bureau voit-il les photos de justificatifs, ou seulement la dépense ? (proposition : photos visibles du saisissant et du trésorier seulement)
