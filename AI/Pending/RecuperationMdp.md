@@ -17,10 +17,10 @@ Fait (2026-12-09), `?v=5`. Écart avec la première version des docs : `isPasswo
 - [x] `tests/recuperation_mdp.py` sans compte : 13/13 OK (2026-12-09).
 - [ ] `tests/recuperation_mdp.py --connexion MAIL` : d'abord « Confirm email » off, puis `python tests/inscription.py` (crée `test-xxxx@ape.invalid`, code d'invitation à demander à Félicien → `APE_TEST_CODE`), `update public.profiles set status = 'valide'` sur ce compte (MCP `execute_sql`), lancer `inscription.py --connexion MAIL` et `recuperation_mdp.py --connexion MAIL`, puis supprimer le compte (`delete from auth.users where email = '<mail du test>'`). `APE_TEST_URL` / `APE_TEST_KEY` : valeurs de `js/config.js`.
 - [ ] Test en ligne (Chromium réel) après déploiement.
-- [x] À la main sur l'appli en ligne : demande → mail reçu (Félicien, 2026-12-09 : « ça fonctionne »). À confirmer avec lui : lien → nouveau mot de passe → reconnexion faits ?
+- [x] À la main sur l'appli en ligne : demande → mail reçu → lien → nouveau mot de passe → reconnexion avec le nouveau (Félicien, 2026-12-09).
 - [ ] Un compte `en_attente` qui change son mot de passe reste refusé à la connexion (statut contrôlé par `enterWith`).
 - [x] Rate limit des mails : message unique (mentionne « nouvel envoi après une minute »), identique au 2e envoi.
-- [ ] Félicien : se connecter avec le mot de passe temporaire, puis le changer via « Changer mon mot de passe ».
+- [x] Mot de passe temporaire de Félicien remplacé (par le lien de récupération, 2026-12-09).
 
 ## Notes de session
 - 2026-12-09 : code, docs, commits poussés directement sur `main` (plus de branche ni de PR). Branche `claude/recuperation-mdp` supprimée.
