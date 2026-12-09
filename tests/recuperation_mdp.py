@@ -117,7 +117,9 @@ def run_with_account(browser, errors, email):
     open_recovery_link(page)
     page.wait_for_timeout(1500)
     check('session active + lien : reste sur « nouveau mot de passe »', page.locator('#view-reset').is_visible())
+    # Le jeton factice du lien est rejeté et supabase-js efface la session : on se reconnecte.
     page.goto(BASE)
+    login(page, email, PASSWORD)
     page.wait_for_selector('#view-home:not([hidden])')
 
     check('changement depuis l\'accueil : message', 'Mot de passe changé' in change_password_from_home(page, PASSWORD, NEW_PASSWORD))

@@ -10,5 +10,5 @@ Parcours Playwright (Chromium headless), exécutés sur l'unique projet Supabase
 ## Mode d'emploi
 - Variables d'environnement `APE_TEST_URL`, `APE_TEST_KEY` (anon du projet), `APE_TEST_CODE` : jamais dans le dépôt.
 - Le script sert le dépôt sur un port local et redirige `js/config.js` vers l'URL/clé données par ces variables (un autre projet si un jour il y en a un de test).
-- Validation du compte entre les deux passes : `update public.profiles set status = 'valide'` sur le projet (le script ne le fait pas). Comptes `test-xxxx@ape.invalid` supprimés après.
+- Validation du compte entre les deux passes : `update public.profiles set status = 'valide'` sur le projet (le script ne le fait pas). Comptes `test-xxxx@ape.invalid` supprimés après (`delete from auth.users where email = '…'`). `.invalid` n'est accepté que si « Confirm email » est désactivé (`supabase/CLAUDE.md`).
 - Prérequis hors dépôt : `pip install playwright`, `python -m playwright install chromium`.
