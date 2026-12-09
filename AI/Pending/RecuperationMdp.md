@@ -9,7 +9,7 @@ Fait (2026-12-09), `?v=5`. Écart avec la première version des docs : `isPasswo
 ## Base / Supabase (à la main)
 - [ ] Authentication → Sign In / Providers → Email : « Confirm email » désactivé (réactivé le 2026-12-09, bloque l'inscription).
 - [ ] Authentication → URL Configuration : Site URL `https://ape-eycheil.github.io/app/` ; Redirect URLs `https://ape-eycheil.github.io/app/` et `http://localhost:8080/`.
-- [ ] Authentication → Email Templates → « Reset Password » : texte en français, lien `{{ .ConfirmationURL }}`.
+- [x] Mail « Reset Password » : modèle anglais gardé (choix de Félicien, 2026-12-09) ; phrase d'explication sur `view-forgot`.
 - [x] Aucune migration SQL : rien à changer en base.
 
 ## Vérifier

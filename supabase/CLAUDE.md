@@ -15,7 +15,7 @@ Base, droits (RLS) et réglages. **Écrire les RLS avant les écrans** qui lisen
 - Conséquence : toute migration qui crée une table écrit ses `GRANT` explicites, au rôle `authenticated` uniquement et seulement les opérations utiles (jamais `anon`, jamais `all`), puis ses politiques RLS. Table sans politique = inaccessible.
 - Confirmation par mail désactivée (Authentication → Sign In / Providers → Email → « Confirm email » off ; se réactive parfois, voir `TroobleshootingLogs.md`) (identifiant = e-mail saisi, aucun mail envoyé) ; limitation des tentatives de connexion activée ; mots de passe 8 caractères minimum.
 - Bucket `justificatifs` privé.
-- Récupération de mot de passe : Authentication → URL Configuration : Site URL = `https://ape-eycheil.github.io/app/` ; Redirect URLs = `https://ape-eycheil.github.io/app/` et `http://localhost:8080/`. Modèle de mail « Reset Password » traduit en français, lien `{{ .ConfirmationURL }}`. L'envoi par défaut de Supabase est limité à quelques mails par heure (et finit souvent en spam) : suffisant pour l'APE, sinon SMTP personnalisé.
+- Récupération de mot de passe : Authentication → URL Configuration : Site URL = `https://ape-eycheil.github.io/app/` ; Redirect URLs = `https://ape-eycheil.github.io/app/` et `http://localhost:8080/`. Mail « Reset Password » : modèle anglais de Supabase (modifiable seulement avec un SMTP personnalisé ou l'offre Pro) ; l'appli prévient dans `view-forgot`. L'envoi par défaut de Supabase est limité à quelques mails par heure (et finit souvent en spam) : suffisant pour l'APE, sinon SMTP personnalisé.
 
 ## Un seul projet
 - Un seul projet Supabase (le réel). Le fichier de `migrations/` est la source ; chaque migration et chaque réglage s'y appliquent.
