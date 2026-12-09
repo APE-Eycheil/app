@@ -7,7 +7,8 @@ Docs written: `js/CLAUDE.md` (section « Mot de passe oublié »), `AI/Architect
 Fait (2026-12-09), `?v=5`. Écart avec la première version des docs : `isPasswordRecoveryLink()` au lieu de `onPasswordRecovery` (événement émis trop tard par supabase-js) ; bouton « Annuler » sur `view-reset`. Docs à jour.
 
 ## Base / Supabase (à la main)
-- [ ] Authentication → URL Configuration : Site URL et Redirect URLs (adresse de l'appli avec `/app/`, `http://localhost:8080/`), voir `supabase/CLAUDE.md`.
+- [ ] Authentication → Sign In / Providers → Email : « Confirm email » désactivé (réactivé le 2026-12-09, bloque l'inscription).
+- [ ] Authentication → URL Configuration : Site URL `https://ape-eycheil.github.io/app/` ; Redirect URLs `https://ape-eycheil.github.io/app/` et `http://localhost:8080/`.
 - [ ] Authentication → Email Templates → « Reset Password » : texte en français, lien `{{ .ConfirmationURL }}`.
 - [x] Aucune migration SQL : rien à changer en base.
 

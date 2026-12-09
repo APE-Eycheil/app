@@ -27,6 +27,7 @@ Règles de la porte :
 - Une méthode ou un fait durable qui sort de la conversation (comment changer un réglage, etc.) : le documenter directement dans le bon fichier, sans demander.
 - Écrire dans le dépôt uniquement du code et des docs ; scratch, rapports, essais → scratchpad de session.
 - Pièges et post-mortems → `TroobleshootingLogs.md`, pas dans les CLAUDE.md.
+- Instructions données à Félicien : complètes et exécutables telles quelles. Chemin exact des menus, valeur exacte à saisir ou à coller (adresse, texte), bouton final (« Save »). Jamais « mettre l'adresse de l'appli » sans l'afficher.
 
 ### Règles absolues (héritées du dossier APE)
 - **Dépôt public** : aucun secret, aucune donnée réelle, aucune photo, aucun téléphone / IBAN / mot de passe. Seule la clé publique (anon) Supabase peut apparaître.
@@ -64,7 +65,7 @@ Règles de la porte :
 | Travail restant d'une fonctionnalité | `AI/Pending/` |
 
 ## Stack
-HTML / CSS / JS **sans build ni framework**, scripts classiques (`<script src>`), fonctions globales, pas de modules ES ni npm à l'exécution (modèle : ChooseYourScore). **Supabase** (auth, Postgres + RLS, stockage privé) via client CDN en version figée. **GitHub Pages** (`https://ape-eycheil.github.io/app/`, à vérifier). PWA : `manifest.webmanifest` + `sw.js`.
+HTML / CSS / JS **sans build ni framework**, scripts classiques (`<script src>`), fonctions globales, pas de modules ES ni npm à l'exécution (modèle : ChooseYourScore). **Supabase** (auth, Postgres + RLS, stockage privé) via client CDN en version figée. **GitHub Pages** (`https://ape-eycheil.github.io/app/`). PWA : `manifest.webmanifest` + `sw.js`.
 
 ## Cache : toujours incrémenter `?v=`
 Dans `index.html`, chaque `<link rel="stylesheet">` et `<script src>` porte `?v=N`. À chaque modification d'un fichier de `css/` ou `js/`, **incrémenter N partout (même numéro)**, et `CACHE_VERSION` dans `sw.js`. Sinon les téléphones gardent d'anciens fichiers.
