@@ -70,7 +70,7 @@ HTML / CSS / JS **sans build ni framework**, scripts classiques (`<script src>`)
 Dans `index.html`, chaque `<link rel="stylesheet">` et `<script src>` porte `?v=N`. À chaque modification d'un fichier de `css/` ou `js/`, **incrémenter N partout (même numéro)**, et `CACHE_VERSION` dans `sw.js`. Sinon les téléphones gardent d'anciens fichiers.
 
 ## Git
-Avant de commencer : `git fetch origin main`, aligner la branche de travail sur `origin/main`. Branche `claude/<sujet>` → commit → PR → merge, seulement quand Félicien le demande. Une phase du cahier (§10) = une version utilisable.
+Avant de commencer : `git fetch origin main`, partir de `origin/main`. Commit et push **directement sur `main`**, sans branche ni PR, seulement quand Félicien le demande (push sur `main` = mise en ligne sur Pages). Une phase du cahier (§10) = une version utilisable.
 
 ## État
 Phase 0 terminée (2026-11-22) : Pages en ligne, migrations 0001-0003 sur le projet Supabase (projet de test supprimé : tests sur le réel jusqu'à la prod), connexion par e-mail validée sur Android et en Playwright, RLS testées (`supabase/tests/`). Tous les comptes au nom de Félicien (seul propriétaire). Reste : test iPhone (à faire avec une première version fonctionnelle). Points ouverts (cahier §14) : photos visibles du bureau ou non, date du loto 2027. Prochaine étape : `AI/Pending/RecuperationMdp.md`, puis phase 1 du cahier (§10).
