@@ -17,3 +17,9 @@ Pièges rencontrés et post-mortems : ce qui a cassé, pourquoi, comment l'évit
 
 ## `.invalid` refusé à l'inscription
 - **Symptôme** : `email_address_invalid` sur `prenom@ape.invalid` tant que la confirmation par mail était active ; accepté une fois désactivée. L'identifiant est devenu l'e-mail réel (cahier §4.4).
+
+## La confirmation par mail s'est réactivée (2026-12-09)
+- **Symptôme** : `tests/inscription.py` échoue ; `.invalid` refusé, puis `over_email_send_rate_limit` (429) sur `example.com`. Journal Auth : `user_confirmation_requested` à chaque inscription, config Auth rechargée juste avant.
+- **Cause** : option « Confirm email » de nouveau active (probablement en touchant Authentication pendant les réglages du mot de passe oublié). Un vrai parent qui s'inscrit tombe alors sur « Inscription impossible » dès que la limite de mails (quelques par heure) est atteinte.
+- **À faire** : après tout passage dans Authentication, vérifier Sign In / Providers → Email → « Confirm email » **désactivé** ; relancer `tests/inscription.py`. Journal : `query_logs` source `auth_logs`.
+- **Récupération de mot de passe** : elle envoie, elle, un vrai mail et consomme la même limite ; ne pas la tester en boucle sur des adresses existantes.

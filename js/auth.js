@@ -75,3 +75,49 @@ async function onSignupSubmit(event) {
     showMessage('signup-error', SIGNUP_ERROR_MESSAGES[e.code] || 'Inscription impossible, réessaie plus tard.');
   }
 }
+
+// ── Mot de passe oublié / nouveau mot de passe ───────────────────────────────
+// Même message que l'e-mail existe ou non, erreur comprise (limite d'envoi incluse) : rien ne révèle un compte.
+const FORGOT_MESSAGE = 'Si un compte existe pour cet e-mail, un lien vient d\'être envoyé. Pense à regarder dans les courriers indésirables. Nouvel envoi possible après une minute.';
+
+const RESET_ERROR_MESSAGES = {
+  same_password: 'Le nouveau mot de passe doit être différent de l\'ancien.',
+  weak_password: 'Mot de passe trop court (8 caractères minimum).'
+};
+
+async function onForgotSubmit(event) {
+  event.preventDefault();
+  try {
+    await requestPasswordReset(document.getElementById('forgot-email').value.trim());
+  } catch (e) {
+    // volontairement ignoré : voir FORGOT_MESSAGE
+  }
+  showMessage('forgot-info', FORGOT_MESSAGE);
+}
+
+// Après le changement : déconnexion, puis reconnexion normale qui repasse par enterWith (statut contrôlé).
+async function onResetSubmit(event) {
+  event.preventDefault();
+  showMessage('reset-error', '');
+  const password = document.getElementById('reset-password').value;
+  if (password !== document.getElementById('reset-password2').value) {
+    showMessage('reset-error', 'Les deux mots de passe ne sont pas identiques.');
+  } else {
+    try {
+      await updatePassword(password);
+      event.target.reset();
+      await logout();
+      showMessage('login-info', 'Mot de passe changé. Connecte-toi avec le nouveau.');
+    } catch (e) {
+      showMessage('reset-error', RESET_ERROR_MESSAGES[e.code] || 'Changement impossible : le lien a peut-être expiré. Redemande un lien.');
+    }
+  }
+}
+
+// Depuis l'accueil, retour à l'accueil ; depuis le lien du mail, la session de récupération est fermée.
+async function cancelReset() {
+  document.getElementById('reset-form').reset();
+  showMessage('reset-error', '');
+  if (currentProfile) showView('home');
+  else await logout();
+}

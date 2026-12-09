@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#5c6ae5">
   <title>APE Eycheil</title>
-  <link rel="manifest" href="manifest.webmanifest?v=4">
+  <link rel="manifest" href="manifest.webmanifest?v=5">
   <link rel="icon" href="icons/icon.svg">
   <link rel="apple-touch-icon" href="icons/icon-512.png">
-  <link rel="stylesheet" href="css/reset.css?v=4">
-  <link rel="stylesheet" href="css/variables.css?v=4">
-  <link rel="stylesheet" href="css/base.css?v=4">
-  <link rel="stylesheet" href="css/layout.css?v=4">
+  <link rel="stylesheet" href="css/reset.css?v=5">
+  <link rel="stylesheet" href="css/variables.css?v=5">
+  <link rel="stylesheet" href="css/base.css?v=5">
+  <link rel="stylesheet" href="css/layout.css?v=5">
 </head>
 <body>
 
@@ -37,7 +37,35 @@
         <p id="login-error" class="form-error" role="alert" hidden></p>
         <button class="btn btn--primary" type="submit">Se connecter</button>
       </form>
+      <button id="btn-to-forgot" class="btn btn--link" type="button">Mot de passe oublié ?</button>
       <button id="btn-to-signup" class="btn btn--link" type="button">Créer un compte</button>
+    </section>
+
+    <!-- Vue : mot de passe oublié (même message que l'e-mail existe ou non) -->
+    <section id="view-forgot" class="view" hidden>
+      <h1>Mot de passe oublié</h1>
+      <form id="forgot-form">
+        <label for="forgot-email">E-mail du compte</label>
+        <input id="forgot-email" class="form-input" type="email" name="email" autocomplete="username" required>
+        <p id="forgot-info" class="form-info" role="status" hidden></p>
+        <p id="forgot-error" class="form-error" role="alert" hidden></p>
+        <button class="btn btn--primary" type="submit">Recevoir un lien par mail</button>
+      </form>
+      <button id="btn-forgot-back" class="btn btn--link" type="button">Retour à la connexion</button>
+    </section>
+
+    <!-- Vue : nouveau mot de passe (lien du mail, ou « Changer mon mot de passe » depuis l'accueil) -->
+    <section id="view-reset" class="view" hidden>
+      <h1>Nouveau mot de passe</h1>
+      <form id="reset-form">
+        <label for="reset-password">Nouveau mot de passe (8 caractères minimum)</label>
+        <input id="reset-password" class="form-input" type="password" name="new-password" autocomplete="new-password" minlength="8" required>
+        <label for="reset-password2">Confirmer le mot de passe</label>
+        <input id="reset-password2" class="form-input" type="password" name="new-password-confirm" autocomplete="new-password" minlength="8" required>
+        <p id="reset-error" class="form-error" role="alert" hidden></p>
+        <button class="btn btn--primary" type="submit">Enregistrer</button>
+      </form>
+      <button id="btn-reset-cancel" class="btn btn--link" type="button">Annuler</button>
     </section>
 
     <!-- Vue : inscription (compte créé « en attente », validé ensuite par un administrateur) -->
@@ -63,16 +91,17 @@
     <section id="view-home" class="view" hidden>
       <h1>Accueil</h1>
       <p>Phase 0 : squelette en place.</p>
+      <button id="btn-change-password" class="btn btn--link" type="button">Changer mon mot de passe</button>
     </section>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-  <script src="js/config.js?v=4"></script>
-  <script src="js/utils.js?v=4"></script>
-  <script src="js/ui.js?v=4"></script>
-  <script src="js/data.js?v=4"></script>
-  <script src="js/auth.js?v=4"></script>
-  <script src="js/nav.js?v=4"></script>
-  <script src="js/app.js?v=4"></script>
+  <script src="js/config.js?v=5"></script>
+  <script src="js/utils.js?v=5"></script>
+  <script src="js/ui.js?v=5"></script>
+  <script src="js/data.js?v=5"></script>
+  <script src="js/auth.js?v=5"></script>
+  <script src="js/nav.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
 </body>
 </html>

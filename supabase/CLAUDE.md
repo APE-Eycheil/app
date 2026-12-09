@@ -17,11 +17,22 @@ Base, droits (RLS) et réglages. **Écrire les RLS avant les écrans** qui lisen
 - Bucket `justificatifs` privé.
 - Récupération de mot de passe : Authentication → URL Configuration : Site URL = adresse de l'appli ; Redirect URLs = cette adresse (avec `/app/`) et `http://localhost:8080/`. Modèle de mail « Reset Password » traduit en français, lien `{{ .ConfirmationURL }}`. L'envoi par défaut de Supabase est limité à quelques mails par heure (et finit souvent en spam) : suffisant pour l'APE, sinon SMTP personnalisé.
 
-## Deux projets : réel et test
-- Chaque migration et chaque réglage s'appliquent aux **deux** projets (réel et test), dans le même état. Le fichier de `migrations/` est la source.
-- Les tests (droits par rôle, parcours) tournent **uniquement sur le projet test**, jamais sur le réel (comptes fictifs, données jetables).
-- Tant que l'appli n'est pas en production, le projet réel peut recevoir une migration directement. Dès la prod, le test passe d'abord.
-- Accès MCP : un serveur par projet dans `.mcp.json` (`supabase` = réel, `supabase-test` = test).
+## Un seul projet
+- Un seul projet Supabase (le réel). Le fichier de `migrations/` est la source ; chaque migration et chaque réglage s'y appliquent.
+- Tant que l'appli n'est pas en production, les tests (droits par rôle, parcours) tournent sur ce projet : comptes fictifs `test-xxxx@ape.invalid`, données « [TEST] » jetables, supprimés après. Scripts SQL de droits : `rollback` final.
+- Dès la mise en production : plus de test sur ces données. Un projet de test se recrée alors sur un autre compte Supabase (le plan gratuit limite le nombre de projets) ; remettre un serveur `supabase-test` dans `.mcp.json`.
+- Accès MCP : un serveur `supabase` dans `.mcp.json`.
+
+## Changer le code d'invitation
+Tableau de bord → SQL Editor :
+```sql
+insert into public.app_settings (key, value)
+values ('invite_code_hash', extensions.crypt('NOUVEAU-CODE', extensions.gen_salt('bf')))
+on conflict (key) do update set value = excluded.value;
+```
+- Effet immédiat ; l'ancien code ne marche plus, les comptes existants ne sont pas touchés.
+- Le code apparaît en clair dans l'historique de l'éditeur SQL : code jetable. Jamais écrit dans le dépôt ni les docs.
+- Réel : communiquer le nouveau code aux membres.
 
 ## Invariants
 - Le dépôt est public : seule la clé `anon` est utilisée côté page ; `service_role` n'entre jamais dans le dépôt.

@@ -7,7 +7,7 @@ Rapide, répétable, sans prise de focus. Données fictives uniquement.
 
 | Couche | Quoi | Où |
 |---|---|---|
-| Droits (RLS) | Pour chaque rôle, les accès refusés le sont : membre ne lit pas les dépenses d'un autre ; compte en attente ne lit rien ; seul le trésorier vérifie / pointe | `supabase/tests/*.sql`, projet Supabase **de test** |
+| Droits (RLS) | Pour chaque rôle, les accès refusés le sont : membre ne lit pas les dépenses d'un autre ; compte en attente ne lit rien ; seul le trésorier vérifie / pointe | `supabase/tests/*.sql`, unique projet Supabase (avant la prod ; `rollback` final) |
 | Parcours | Playwright / Chromium headless : inscription → validation → connexion → « je m'en occupe » ; achat → photo → vérification → remboursement → export ; créneau → inscription / désinscription | `tests/*.py` |
 
 ```bash

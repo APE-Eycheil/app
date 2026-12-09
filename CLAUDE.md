@@ -24,6 +24,7 @@ Règles de la porte :
 - **Aucun fichier mémoire.** Un fait durable va dans le fichier du tableau « Où va un fait » ; une règle énoncée par l'utilisateur (« toujours… », « jamais… ») y est écrite, pas retenue.
 - Lancer, commiter, pousser, déployer : seulement sur demande de Félicien. Petit changement : rendre le code et dire que ce n'est pas testé dans un navigateur.
 - Tests : headless en amont, puis test dans un vrai Chromium sur l'appli en ligne avec le compte de test (`AI/Testing.md`). Ne jamais prendre la souris / le focus de la machine de Félicien sans demande ; jamais d'identifiants de test dans le dépôt.
+- Une méthode ou un fait durable qui sort de la conversation (comment changer un réglage, etc.) : le documenter directement dans le bon fichier, sans demander.
 - Écrire dans le dépôt uniquement du code et des docs ; scratch, rapports, essais → scratchpad de session.
 - Pièges et post-mortems → `TroobleshootingLogs.md`, pas dans les CLAUDE.md.
 
@@ -72,4 +73,4 @@ Dans `index.html`, chaque `<link rel="stylesheet">` et `<script src>` porte `?v=
 Avant de commencer : `git fetch origin main`, aligner la branche de travail sur `origin/main`. Branche `claude/<sujet>` → commit → PR → merge, seulement quand Félicien le demande. Une phase du cahier (§10) = une version utilisable.
 
 ## État
-Phase 0 : squelette posé, Pages en ligne + QR code faits, projets Supabase (réel + test) créés, migrations 0001-0002 appliquées, connexion par e-mail décidée. Tous les comptes au nom de Félicien (seul propriétaire). Points ouverts (cahier §14) : photos visibles du bureau ou non, date du loto 2027, limites de l'offre gratuite. Prochaine étape : `AI/Pending/Phase0-MiseEnPlace.md`.
+Phase 0 terminée (2026-11-22) : Pages en ligne, migrations 0001-0003 sur le projet Supabase (projet de test supprimé : tests sur le réel jusqu'à la prod), connexion par e-mail validée sur Android et en Playwright, RLS testées (`supabase/tests/`). Tous les comptes au nom de Félicien (seul propriétaire). Reste : test iPhone (à faire avec une première version fonctionnelle). Points ouverts (cahier §14) : photos visibles du bureau ou non, date du loto 2027. Prochaine étape : `AI/Pending/RecuperationMdp.md`, puis phase 1 du cahier (§10).

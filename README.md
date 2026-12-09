@@ -5,7 +5,7 @@ Appli web installable (PWA) pour le bureau et les parents impliqués de l'APE d'
 - Besoins : [`cahier-des-charges.md`](cahier-des-charges.md)
 - Conventions et méthode de travail : [`CLAUDE.md`](CLAUDE.md)
 - Stack : HTML / CSS / JS sans compilation, Supabase, GitHub Pages
-- État : phase 0 (squelette). Suite : [`AI/Pending/Phase0-MiseEnPlace.md`](AI/Pending/Phase0-MiseEnPlace.md)
+- État : phase 0 terminée. Suite : [`AI/Pending/RecuperationMdp.md`](AI/Pending/RecuperationMdp.md)
 
 Ce dépôt est public : code seulement, jamais de données, de photos ni de secrets.
 
