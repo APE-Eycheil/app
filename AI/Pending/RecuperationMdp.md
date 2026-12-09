@@ -7,7 +7,8 @@ Docs written: `js/CLAUDE.md` (section « Mot de passe oublié »), `AI/Architect
 Fait (2026-12-09), `?v=5`. Écart avec la première version des docs : `isPasswordRecoveryLink()` au lieu de `onPasswordRecovery` (événement émis trop tard par supabase-js) ; bouton « Annuler » sur `view-reset`. Docs à jour.
 
 ## Base / Supabase (à la main)
-- [ ] « Confirm email » désactivé : https://supabase.com/dashboard/project/jsmryphsglopkeorxmas → Authentication → Sign In / Providers → ligne Email → interrupteur **Confirm email** sur off (laisser **Enable Email provider** sur on) → Save. Contrôle : `GET <SUPABASE_URL>/auth/v1/settings` doit donner `mailer_autoconfirm: true` (encore `false` le 2026-12-09 en fin de session).
+- [ ] « Confirm email » désactivé : https://supabase.com/dashboard/project/jsmryphsglopkeorxmas → Authentication → Sign In / Providers → section **User Signups** en haut de la page → **Confirm email** off (laisser **Allow new users to sign up** on) → Save changes. Pas dans le panneau Email.
+- [ ] Panneau Email (même page, ligne Email) : **Minimum password length** = 8 (était 6 le 2026-12-09) → Save. Contrôle : `GET <SUPABASE_URL>/auth/v1/settings` doit donner `mailer_autoconfirm: true` (encore `false` le 2026-12-09 en fin de session).
 - [x] Authentication → URL Configuration : Site URL `https://ape-eycheil.github.io/app/` ; Redirect URLs `https://ape-eycheil.github.io/app/` et `http://localhost:8080/`.
 - [x] Mail « Reset Password » : modèle anglais gardé (choix de Félicien, 2026-12-09) ; phrase d'explication sur `view-forgot`.
 - [x] Aucune migration SQL : rien à changer en base.
