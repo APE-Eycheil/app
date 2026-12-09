@@ -17,6 +17,7 @@ Règles de la porte :
 - Étape 4 depuis un contexte vidé : on part des docs et du Pending. Sinon, première ligne : `Contexte non vidé — docs + discussion.` Un changement de conception retourne dans les docs.
 - Exempt : fautes / commentaires, lancer des tests, répondre à une question, revert.
 - Autonomie totale (« débrouille-toi », « je suis absent ») : plus d'arrêt, on enchaîne plan → code → tests jusqu'au bout.
+- Arrêt avant `/clear` (« wrap-up », « on s'arrête là ») : skill `.claude/skills/wrap-up/`. Reprise par « Continue l'app » : section « État » ci-dessous, puis le Pending.
 
 ## Règles
 - Avant d'écrire du code : lire `AI/CodingStyle.md`. Pour planifier ou répondre : non.
@@ -74,4 +75,4 @@ Dans `index.html`, chaque `<link rel="stylesheet">` et `<script src>` porte `?v=
 Avant de commencer : `git fetch origin main`, partir de `origin/main`. Commit et push **directement sur `main`**, sans branche ni PR, seulement quand Félicien le demande (push sur `main` = mise en ligne sur Pages). Une phase du cahier (§10) = une version utilisable.
 
 ## État
-Phase 0 terminée (2026-11-22) : Pages en ligne, migrations 0001-0003 sur le projet Supabase (projet de test supprimé : tests sur le réel jusqu'à la prod), connexion par e-mail validée sur Android et en Playwright, RLS testées (`supabase/tests/`). Tous les comptes au nom de Félicien (seul propriétaire). Reste : test iPhone (à faire avec une première version fonctionnelle). Points ouverts (cahier §14) : photos visibles du bureau ou non, date du loto 2027. Prochaine étape : `AI/Pending/RecuperationMdp.md`, puis phase 1 du cahier (§10).
+Phase 0 terminée (2026-11-22) : Pages en ligne, migrations 0001-0003 sur le projet Supabase (projet de test supprimé : tests sur le réel jusqu'à la prod), connexion par e-mail validée sur Android et en Playwright, RLS testées (`supabase/tests/`). Tous les comptes au nom de Félicien (seul propriétaire). Reste : test iPhone (à faire avec une première version fonctionnelle). Points ouverts (cahier §14) : photos visibles du bureau ou non, date du loto 2027. Récupération de mot de passe en ligne (2026-12-09), mail reçu par Félicien. Prochaine étape : finir `AI/Pending/RecuperationMdp.md` (« Confirm email » encore actif, test avec compte, mot de passe temporaire de Félicien), puis phase 1 du cahier (§10).

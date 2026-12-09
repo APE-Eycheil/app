@@ -23,3 +23,8 @@ Pièges rencontrés et post-mortems : ce qui a cassé, pourquoi, comment l'évit
 - **Cause** : option « Confirm email » de nouveau active (probablement en touchant Authentication pendant les réglages du mot de passe oublié). Un vrai parent qui s'inscrit tombe alors sur « Inscription impossible » dès que la limite de mails (quelques par heure) est atteinte.
 - **À faire** : après tout passage dans Authentication, vérifier Sign In / Providers → Email → « Confirm email » **désactivé** ; relancer `tests/inscription.py`. Journal : `query_logs` source `auth_logs`.
 - **Récupération de mot de passe** : elle envoie, elle, un vrai mail et consomme la même limite ; ne pas la tester en boucle sur des adresses existantes.
+
+## Fournisseur Email coupé au lieu de « Confirm email » (2026-12-09)
+- **Symptôme** : plus de connexion ni de mail de récupération ; l'appli affiche quand même « Si un compte existe… » (message volontairement identique). API : `email_provider_disabled`, « Email logins are disabled ».
+- **Cause** : dans Sign In / Providers → Email, l'interrupteur « Enable Email provider » désactivé au lieu de « Confirm email ».
+- **À faire** : après tout réglage Auth, contrôler `GET /auth/v1/settings` (`supabase/CLAUDE.md`) ; en cas de doute sur un envoi, journal `auth_logs` filtré sur `/recover`.

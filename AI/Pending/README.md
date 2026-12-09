@@ -17,6 +17,9 @@ Docs written: liste des CLAUDE.md / AI/*.md qui la décrivent.
 
 ## Vérifier
 - [ ] test ou parcours qui prouve que ça marche
+
+## Notes de session
+- décisions et pourquoi, essais ratés, questions en attente de Félicien (rempli par le skill `wrap-up`)
 ```
 
 - Chemins, noms et valeurs concrets ; pas de prose.
