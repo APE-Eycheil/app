@@ -19,5 +19,6 @@ function initPlus() {
 }
 
 document.getElementById('nav-account').addEventListener('click', () => showView('account'));
+document.getElementById('nav-templates').addEventListener('click', () => showView('templates'));
 document.getElementById('nav-admin').addEventListener('click', () => showView('admin'));
 document.getElementById('btn-logout').addEventListener('click', () => logout());

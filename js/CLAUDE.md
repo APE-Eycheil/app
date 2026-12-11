@@ -1,12 +1,12 @@
 # js/
 
-Scripts classiques chargés par `index.html` dans cet ordre (avec `?v=N`). Fonctions globales, pas de modules ES.
+Scripts classiques chargés par `index.html` (ordre : ui, popups, data, data-checklists, auth, nav, account, admin, events, item-edit, checklist, history, templates, plus, app) (avec `?v=N`). Fonctions globales, pas de modules ES.
 
 | Fichier | Rôle |
 |---|---|
 | `config.js` | URL + clé publique Supabase |
 | `utils.js` | Fonctions pures : `escapeHtml`, `addDays`, `dayOffset(date, eventDate)` (→ -3), `formatOffset(n)` (→ « J-3 », « J », « J+1 »), `formatShortDate` (« mar. 8 déc. »), `isOverdue(item)` (`done`, `due_date`), `todayString()` (date locale), `formatCountdown(eventDate)` (« Jour J », « Dans 93 jours »). Dates `AAAA-MM-JJ` découpées à la main, jamais `new Date('AAAA-MM-JJ')` ni `toISOString()` |
-| `ui.js` | Helpers DOM partagés : `showMessage`, `makeReorderBtns`, `syncReorderBtns`, `setReorderDisabled` |
+| `ui.js` | Helpers DOM partagés : `showMessage`, `makeReorderBtns`, `syncReorderBtns`, `setReorderDisabled`, `isAdmin()` / `isBureau()` (affichage seulement), `makeField(libellé, champ)` (`<label for>`), `makeConfirmedAction(libellé, question, confirmation, action)` (confirmation en place), `makeOffsetEditor(offset, libellé, onChange)` (−1 j / +1 j / Sans date) |
 | `data.js` | Accès à Supabase (avec `data-*.js`) : `initData()`, outils communs (voir « Accès aux données »), auth (`signIn`, `signUp`, `signOut`, `loadOwnProfile`, `requestPasswordReset`, `updatePassword`, `isPasswordRecoveryLink`), comptes (« Gestion des comptes ») |
 | `data-checklists.js` | Événements, check-lists, tâches, modèles (voir « Accès aux données ») |
 | `auth.js` | Connexion par e-mail, inscription (prénom, e-mail, mot de passe, code), déconnexion, `currentProfile`, mot de passe oublié / nouveau mot de passe |
@@ -14,12 +14,13 @@ Scripts classiques chargés par `index.html` dans cet ordre (avec `?v=N`). Fonct
 | `popups.js` | `openSheet(titre, ...nœuds)` (renvoie le corps), `closeSheet`, `showThanks(lignes, onMine?)`, `showBye(lignes, onStay)`, `showBravo(onUndo)` ; helpers `makeElement`, `makeButton` |
 | `home.js` | Accueil (voir « Accueil ») |
 | `pouce.js` | Vue `pouce` : onglets « À prendre » / « Mes coups de pouce » |
-| `events.js` | Vue `events` (cartes des événements) et vue `event` (en-tête, 3 chiffres, onglets) |
+| `events.js` | Vue `events` (cartes) et vue `event` : en-tête, chiffres (`renderEventStats`), onglets, feuille « Modifier l'événement », `reloadEvent()` (à l'ouverture et au retour au premier plan) ; état `currentEvent`, `currentEventTab` ; `EVENT_TYPE_LABELS` |
 | `newevent.js` | Vue `newevent` : page « Nouvel événement » (bureau / admin) |
-| `checklist.js` | Onglet Checklist : rendu et édition d'un thème et de ses lignes (`renderSection`, `renderItem`) ; feuille « Ajouter une check-list » |
+| `checklist.js` | Onglet Checklist : `renderChecklist`, carte d'un thème (`buildSectionCard`, `refreshSection(section)` remplace la carte et les chiffres), ajout de tâche, bibliothèque, renommer / supprimer / modèle, feuille « Ajouter une check-list » ; état `openItemId`, `collapsedSectionIds` |
+| `item-edit.js` | Une tâche : ligne fermée (`buildItem`), droits d'affichage (`canCheckItem`…), cocher, prendre / rendre, éditeur en place, feuille « Qui s'en occupe… » ; messages dans `#event-error` |
 | `history.js` | Onglet Historique d'un événement : leçons, leçons de la dernière édition, journal |
 | `templates.js` | Vue `templates` (« Modèles de check-lists ») : lecture pour tous ; bureau / admin : renommer, créer, supprimer un modèle, éditer ses étapes en place (texte, détails, J-x −1 j / +1 j / Sans date, tri par J-x), ajouter / supprimer une étape |
-| `plus.js` | Vue `plus` : carte du compte (initiale, prénom, rôle), menu (Mon compte, Se déconnecter), carte « Espace admin » avec compteur des comptes en attente |
+| `plus.js` | Vue `plus` : carte du compte (initiale, prénom, rôle), menu (Mon compte, Modèles de check-lists, Se déconnecter), carte « Espace admin » avec compteur des comptes en attente |
 | `account.js` | Vue « Mon compte » : prénom (modifiable), rôle, trésorier, lien « Changer mon mot de passe » ; `ROLE_LABELS` et `describeRole(profile)` (« Administrateur · trésorier », utilisés par la barre du haut, Plus et `admin.js`) |
 | `admin.js` | Vue « Comptes » (admin) : en attente, liste des comptes → fiche d'un compte (feuille), création, code d'invitation, journal |
 | `app.js` | Point d'entrée : branche les formulaires, service worker, première vue |
@@ -77,11 +78,13 @@ Dans l'ordre : « Bonjour <prénom> » + date du jour · gros bouton orange « C
 - Ligne fermée, aérée : case à cocher (cible 44 px) · texte · puces des prénoms (comptes puis `other_people` ; « à désigner » sinon) et échéance « J-3 · mar. 8 déc. ». Classe `item--overdue` si `isOverdue`, `item--done` si faite. Sans personne, ou ouverte à tous sans moi : pastille « Je m'en occupe » à droite.
 - **Qui coche** : moi si la ligne m'est confiée ou n'est à personne ; un admin, toutes (c'est le geste « cocher pour quelqu'un ») ; sinon message « Seuls X ou un administrateur peuvent cocher cette tâche ». Case grisée quand je ne peux pas.
 - Cocher = mise à jour optimiste puis `setItemDone` + `showBravo` (« Bravo ! », coche animée, confettis, bouton « Annuler » quelques secondes) ; en cas d'erreur, la case revient et `showMessage` explique.
-- Toucher le texte ouvre la ligne en place (une seule ouverte à la fois) : Texte · Échéance (− / + d'un jour, libellé « J-3 · mar. 8 déc. », « Sans date ») · Détails (le « comment ») · « fait par X le… » si cochée · boutons : « Je m'en occupe aussi » (tâche ouverte à tous seulement) / « Je ne m'en occupe plus » (→ popup d'au revoir), « Qui s'en occupe… » (**admin**, style violet « Admin » : feuille avec les comptes à cocher + prénom d'une personne sans compte), « Ouvert à tous » (bureau / admin, bouton à bascule), ↑↓ (`makeReorderBtns`), Supprimer, Fermer. Enregistrement à la sortie du champ ; Échap referme sans enregistrer.
+- Toucher le texte ouvre la ligne en place (une seule ouverte à la fois) : Texte · Échéance (− / + d'un jour, libellé « J-3 · mar. 8 déc. », « Sans date ») · Détails (le « comment ») · « fait par X le… » si cochée · boutons : « Je m'en occupe aussi » (tâche ouverte à tous seulement) / « Je ne m'en occupe plus » (→ popup d'au revoir), « Qui s'en occupe… » (**admin**, style violet « Admin » : feuille avec les comptes à cocher + prénom d'une personne sans compte), « Ouvert à tous » (bureau / admin, bouton à bascule), ↑↓ (`makeReorderBtns`), Supprimer (auteur de la tâche ou bureau / admin seulement), Fermer. Enregistrement à la sortie du champ ; Échap referme sans enregistrer.
+- Mise en page : sous 360 px, la pastille « Je m'en occupe » passe sous le texte (colonne `.item__main`) ; la case n'est jamais `disabled` (`aria-disabled`) pour que le toucher explique pourquoi.
+- Page `event` : rechargée en entier à l'ouverture et au retour au premier plan (`visibilitychange`, sauf pendant une saisie ou une feuille ouverte). Messages : `#event-info`, `#event-error`.
 - Bas de carte : champ « Ajouter une tâche… » + bouton ➕ ; Entrée enregistre et garde le focus pour la suivante. Dessous, **bibliothèque de lignes** : « Déjà utilisées dans cette check-list : » + puces « + texte » (`loadLineLibrary` : textes des lignes des thèmes de même titre dans les autres événements et du modèle de même titre, absents de la carte), ajout en un toucher. Puis lien « Enregistrer cette check-list comme modèle » (bureau / admin).
 - Libellés (cahier §5.2) : à l'écran, un thème (`sections`) s'appelle « check-list » et une ligne (`items`) « tâche » ; les docs et le code gardent thème / ligne. Sous les cartes (bureau / admin) : bouton pointillé « Ajouter une check-list » → feuille : modèles (titre, aperçu des premières étapes, « Ajouter » → `applyTemplate`) ou « check-list vide : nom… » + « Créer ».
 - Échéance = `items.offset_days` (J-x) ; la date affichée est `items.due_date`, tenue par la base (`start_date + offset_days`, nulle si l'événement n'a pas de date : « J-13 · date quand le jour J sera fixé »). − / + / « Sans date » modifient `offset_days`.
-- Bas d'une check-list (bureau / admin) : « Renommer » (champ en place + OK / Annuler) · « Supprimer cette check-list » (confirmation en place : « Supprimer « X » et ses N tâches ? C'est définitif. » + « Oui, supprimer » / « Annuler »). Même confirmation en place pour « Supprimer l'événement ». « Enregistrer cette check-list comme modèle » garde le titre de la check-list.
+- Bas d'une check-list (bureau / admin) : « Renommer » (champ en place + OK / Annuler) · « Supprimer cette check-list » (confirmation en place, `makeConfirmedAction` : « Supprimer « X » et ses N tâches ? C'est définitif. » + « Oui, supprimer » / « Annuler »). Même confirmation en place pour « Supprimer l'événement ». « Enregistrer cette check-list comme modèle » garde le titre de la check-list.
 
 ## Popups (`popups.js`)
 - Feuille du bas : fond assombri, titre collant + croix, 88 % de hauteur au plus, `role="dialog"` ; une seule à la fois ; Échap et toucher le fond ferment.

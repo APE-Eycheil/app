@@ -35,3 +35,54 @@ function syncReorderBtns(wrappers) {
     setReorderDisabled(el.querySelector('.reorder-dn'), i === n - 1);
   });
 }
+
+// ── Rôles (affichage seulement : les droits réels sont dans les RLS) ──────────
+function isAdmin() {
+  return currentProfile.role === 'admin';
+}
+
+function isBureau() {
+  return currentProfile.role === 'bureau' || isAdmin();
+}
+
+// ── Champ avec son <label for> ────────────────────────────────────────────────
+let fieldCount = 0;
+function makeField(labelText, control) {
+  fieldCount += 1;
+  control.id = 'field-' + fieldCount;
+  control.classList.add('form-input');
+  const label = makeElement('label', '', labelText);
+  label.htmlFor = control.id;
+  const field = makeElement('div', 'field');
+  field.append(label, control);
+  return field;
+}
+
+// ── Action destructive confirmée en place ─────────────────────────────────────
+// Un bouton ; au toucher, la question + « confirmLabel » / « Annuler » le remplacent.
+function makeConfirmedAction(label, question, confirmLabel, action) {
+  const wrap = makeElement('div', 'confirm-action');
+  const showStart = () => wrap.replaceChildren(makeButton(label, 'btn--danger', showQuestion));
+  const showQuestion = () => {
+    const row = makeElement('div', 'btn-row');
+    row.append(makeButton(confirmLabel, 'btn--danger', action), makeButton('Annuler', '', showStart));
+    wrap.replaceChildren(makeElement('p', 'form-note', question), row);
+  };
+  showStart();
+  return wrap;
+}
+
+// ── Échéance en J-x : −1 j / +1 j / Sans date ─────────────────────────────────
+// `label` : texte déjà formaté ; `onChange(offset | null)` enregistre puis redessine (le libellé est refait par l'appelant).
+function makeOffsetEditor(offset, label, onChange) {
+  const wrap = makeElement('div', 'offset-editor');
+  const noDate = makeButton('Sans date', '', () => onChange(null));
+  noDate.disabled = offset === null;
+  wrap.append(
+    makeButton('−1 j', '', () => onChange((offset ?? 0) - 1)),
+    makeElement('span', 'offset-editor__label', label),
+    makeButton('+1 j', '', () => onChange((offset ?? 0) + 1)),
+    noDate
+  );
+  return wrap;
+}

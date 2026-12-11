@@ -10,6 +10,9 @@ const VIEWS = {
   forgot: { bare: true },
   reset: { bare: true },
   home: { title: 'Accueil', tab: 'home' },
+  events: { title: 'Événements', tab: 'events', init: () => initEvents() },
+  event: { title: 'Événement', parent: 'events', tab: 'events', init: eventId => initEvent(eventId) },
+  templates: { title: 'Modèles de check-lists', parent: 'plus', tab: 'plus', init: () => initTemplates() },
   plus: { title: 'Plus', tab: 'plus', init: () => initPlus() },
   account: { title: 'Mon compte', parent: 'plus', tab: 'plus', init: () => initAccount() },
   admin: { title: 'Comptes', parent: 'plus', tab: 'plus', init: () => initAdmin() }

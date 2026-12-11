@@ -1,0 +1,144 @@
+/* ── Événements : cartes, en-tête et chiffres d'un événement ─────────────── */
+.event-card {
+  display: block;
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.event-card > * {
+  display: block;
+}
+
+.event-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.event-card__title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.event-card__when {
+  margin: var(--space-sm) 0;
+  color: var(--text-2);
+  font-size: 0.875rem;
+}
+
+.event-card__counts {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+  color: var(--text-2);
+  font-size: 0.875rem;
+}
+
+.event-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.event-header__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.event-header__when {
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.event-header__edit {
+  flex: none;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+/* Formulaires en feuille et historique */
+.sheet-form .field,
+.item-editor .field,
+.template-card .field {
+  margin-top: var(--space-md);
+}
+
+.field label,
+.field__label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.sheet-form .btn--primary {
+  margin-top: var(--space-md);
+}
+
+.confirm-action {
+  margin-top: var(--space-md);
+}
+
+.history-text {
+  white-space: pre-wrap;
+}
+
+.log-list {
+  list-style: none;
+}
+
+.log-list__entry {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--separator);
+}
+
+.log-list__when {
+  color: var(--text-2);
+  font-size: 0.75rem;
+}
+
+/* Modèles de check-lists */
+.step-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--separator);
+}
+
+.step-list {
+  list-style: none;
+}
+
+.step-row--read {
+  flex-direction: row;
+  align-items: baseline;
+}
+
+.template-pick {
+  display: block;
+}
+
+.check-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--tap-size);
+}

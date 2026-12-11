@@ -12,7 +12,7 @@ Chargé dans l'ordre par `index.html` (avec `?v=N`). Mobile d'abord.
 | `popups.css` | Couche `.popup-layer` (`--sheet` / `--center`), feuille du bas (`.sheet`), Merci / Au revoir (`.popup`), Bravo (`.bravo`) ; `@keyframes pop`, `burst`, `rise`, `wave` |
 | `home.css` | Accueil : bouton Coup d'pouce, carte du prochain événement |
 | `pouce.css` | Vue Coup d'pouce : bandeaux, cartes à prendre, cartes finalisées vertes |
-| `events.css` | Cartes des événements, en-tête et chiffres de la page d'un événement, page « Nouvel événement » (bandeau collant) |
+| `events.css` | Cartes des événements, en-tête et chiffres de la page d'un événement, champs de feuille (`.field`), journal, modèles (`.step-row`) ; page « Nouvel événement » (bandeau collant) à venir |
 | `checklist.css` | Cartes de thème (`.section-card`, repliable), lignes (`.item`, `.item--done`, `.item--overdue`, `.item--open`), champ d'ajout, bibliothèque de lignes, échéance J-x ; aussi utilisé par `templates.js`, l'accueil et l'historique |
 | `admin.css` | Vues « Comptes », « Mon compte » et « Plus » : lignes de comptes (`.account-row`), bandeau violet, `.btn-row`, `.audit-list`, carte du compte et menu de Plus, carte « Espace admin », `.counter` |
 
