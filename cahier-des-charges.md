@@ -64,15 +64,15 @@ Priorités : **P1** = indispensable au premier test, **P2** = important, **P3** 
 
 ### 5.2 Tâches = lignes de checklist (P1) — décidé le 2026-12-09
 **Un seul objet** pour les tâches et les lignes de liste : la **ligne de checklist**. Une tâche (« demander les œufs ») et un article (« 54 œufs ») sont la même chose : un texte, éventuellement une personne et une date limite.
-- **Vocabulaire (décidé le 2026-12-09)** : à l'écran, un thème s'appelle une **liste** (« Ajouter une liste », « Modèles de listes », « Enregistrer cette liste comme modèle ») ; « thème » reste le mot des docs et du code (`sections`).
+- **Vocabulaire (décidé le 2026-12-09, revu le 2026-12-11)** : à l'écran, un thème s'appelle une **check-list** (« Ajouter une check-list », « Modèles de check-lists », « Enregistrer cette check-list comme modèle ») et une ligne une **tâche** (« Ajouter une tâche » : plus clair que « ajouter une ligne ») ; « thème » reste le mot des docs et du code (`sections`).
 - Un événement contient des **thèmes** (Nourriture, Boissons, Matériel, Communication, Caisse, Bénévoles, Rangement… liste ouverte), chacun affiché comme une carte ; chaque thème contient des lignes ordonnées.
 - Ligne : **texte**, **détails** (le « comment », facultatif), **qui** (un ou plusieurs comptes, et/ou des prénoms de personnes sans compte, ou « à désigner »), **échéance** (facultative, affichée en **J-x** et en date), **fait / pas fait** (qui l'a coché, quand).
 - **Lecture et modification faciles (exigence de Félicien)** : une ligne se lit d'un coup d'œil (case, texte, prénoms, J-x) ; une ligne **en retard** est mise en évidence ; toucher le texte ouvre la ligne en place pour la modifier ; un champ « Ajouter une ligne » en bas de chaque thème (Entrée = ligne suivante) ; réordonner ; supprimer.
 - Bouton **« Je m'en occupe »** sur toute ligne « à désigner ».
-- Vues : la **page de l'événement** (tous les thèmes) ; **Mes lignes** à l'accueil (ce qui m'est confié, en retard d'abord).
+- Vues : la **page de l'événement** (tous les thèmes) ; **Mes coups de pouce en cours** à l'accueil (ce qui m'est confié, en retard d'abord).
 - Historique : qui a coché / décoché / pris une ligne, et quand (`item_log`).
 - Statuts réduits à **fait / pas fait** (au lieu de à faire / en cours / fait / bloqué) et pas de priorité : « en cours » se lit par la personne désignée, un blocage s'écrit dans les détails.
-- Import initial des tâches actuelles de `taches/suivi.md`.
+- Import initial des tâches actuelles de `taches/suivi.md` : hors événement → « Vie de l'asso ».
 - *Critère :* sur la page d'un événement, j'ajoute une ligne, je la coche et je m'en occupe sans ouvrir d'autre écran ; une ligne en retard se voit sans chercher.
 
 ### 5.2 bis Modèles par thème (P1) — décidé le 2026-12-09
@@ -80,7 +80,7 @@ Ne pas tout réinventer à chaque événement : un **modèle** = un thème gén�
 - Ligne de modèle : texte, détails, **échéance relative** (J-13, J-1, J, J+1… ou sans date).
 - **Ajouter un thème** à un événement : partir d'un modèle (ses lignes sont copiées, échéances calculées depuis la date de l'événement) ou d'un thème vide. Plusieurs modèles par événement ; on retouche librement les lignes copiées.
 - **Enregistrer un thème comme modèle** depuis un événement passé : les lignes deviennent génériques (personnes et cases retirées, échéance transformée en J-x).
-- Modèles créés et modifiés par le bureau (et les administrateurs) ; lus par tous. Écran **Plus › Modèles de listes** (décidé le 2026-12-09) : renommer un modèle ; toucher une étape pour changer son texte, ses détails et son échéance (−1 j / +1 j / Sans date) ; les étapes se rangent par J-x (sans date à la fin) ; ajouter / supprimer une étape ; créer un modèle vide ; supprimer un modèle. Modifier un modèle ne change pas les événements déjà créés avec lui.
+- Modèles créés et modifiés par le bureau (et les administrateurs) ; lus par tous. Écran **Plus › Modèles de check-lists** (décidé le 2026-12-09) : renommer un modèle ; toucher une étape pour changer son texte, ses détails et son échéance (−1 j / +1 j / Sans date) ; les étapes se rangent par J-x (sans date à la fin) ; ajouter / supprimer une étape ; créer un modèle vide ; supprimer un modèle. Modifier un modèle ne change pas les événements déjà créés avec lui.
 - Modèles initiaux tirés de la fête de Noël 2026 (`synthese/retours-evenements/2026-12-11_fete-de-noel.md` du dossier APE) : Nourriture faite maison, Boissons, Matériel, Caisse, Bénévoles, Rangement (+ Communication, Décision avec le partenaire).
 - *Critère :* pour le loto, j'ajoute « Nourriture faite maison » et « Boissons » en deux clics ; toutes les lignes ont leur date calculée depuis le 12 mars.
 
@@ -166,9 +166,9 @@ Toutes les tables ont `id`, `created_at`, `updated_at`, `created_by`.
 | Table | Champs principaux |
 |---|---|
 | `profiles` | prénom, nom affiché, rôle (admin, bureau, membre), statut (en_attente, validé, refusé, désactivé) |
-| `events` | titre, type (loto, fête de Noël, kermesse, vide ta chambre, réunion, autre : sert à retrouver la dernière édition), début (date, heure), fin, lieu, description, statut, leçons |
+| `events` | titre, type (loto, fête de Noël, kermesse, vide ta chambre, vente, réunion, vie de l'asso, autre : sert à retrouver la dernière édition), début (date, heure), fin, lieu, description, statut, leçons |
 | `sections` | event_id, titre (thème), position, template_id (modèle d'origine) |
-| `items` | section_id, texte, détails, échéance, autres_personnes (prénoms sans compte), **ouverte_à_tous**, fait, fait_par, fait_le, position ; phase 2 : quantité, unité, magasin, prix_estimé, expense_id |
+| `items` | section_id, texte, détails, décalage en jours (J-x, référence), échéance (calculée), autres_personnes (prénoms sans compte), **ouverte_à_tous**, fait, fait_par, fait_le, position ; phase 2 : quantité, unité, magasin, prix_estimé, expense_id |
 | `item_assignees` | item_id, profile_id |
 | `item_log` | item_id, auteur du geste, profile_id (pour qui), action (coché, décoché, pris, rendu, désigné, retiré), date |
 | `item_reminders` (phase 4) | item_id, profile_id, niveau (0 aucun, 1 la veille, 2 J-7 + la veille, 3 chaque jour) : un rappel par personne et par ligne |
@@ -337,7 +337,7 @@ Repères : fin 2026 = phase 1 testée par le bureau ; janvier-février 2027 = ph
     3. **« Que reprendre ? »**, avec deux onglets : **Dernière édition** (thèmes et lignes du dernier événement du même type) et **Modèles**.
     - Chaque thème se coche en entier (avec un état « partiel ») ou se déplie pour cocher **ligne par ligne**. Boutons « Tout cocher » et « Tout décocher ».
     - Chaque ligne montre son J-x et la date recalculée.
-    - Un bandeau en bas résume la sélection (« 17 lignes dans 6 thèmes »), avec le bouton « Créer l'événement ».
+    - Un bandeau en bas résume la sélection (« 17 tâches dans 6 check-lists »), avec le bouton « Créer l'événement ».
     - Par défaut, toute la dernière édition est cochée et aucun modèle. Les thèmes de même nom fusionnent.
   - **Après création, chaque ligne se met à jour seule** : texte, détails, qui, et **échéance** (−1 j / +1 j / Sans date, affichée en J-x et en date), en plus de la bibliothèque de lignes pour en ajouter.
   - **Un administrateur agit à la place d'un membre**. Toutes ces actions portent un badge violet **« Admin »**, sont réservées au rôle administrateur (le rôle Bureau seul n'y donne pas accès) et sont notées au journal « par X (admin) » :
@@ -367,15 +367,22 @@ Repères : fin 2026 = phase 1 testée par le bureau ; janvier-février 2027 = ph
 - Code d'invitation : administrateurs seulement, gardé haché (jamais réaffiché).
 - Photos des justificatifs : la personne qui a saisi la dépense (sa propre photo), le trésorier et les administrateurs ; pas les autres.
 - **« Ajouter un créneau »** pour le bureau et les administrateurs (§5.6).
-- À l'écran, **« thème » devient « liste »** (§5.2) : « Ajouter un thème » était incompréhensible.
+- À l'écran, **« thème » devient « liste »** (§5.2) : « Ajouter un thème » était incompréhensible. Revu le 2026-12-11 : « check-list » et « tâche » (voir ci-dessous).
 - Code d'invitation : on garde le fonctionnement codé (haché, jamais réaffiché) ; à revoir seulement si le besoin se présente.
 - **« Agir pour… »** (administrateurs) : depuis la fiche d'un compte, l'administrateur voit l'appli **comme cette personne** et agit à sa place (ex. saisir une dépense qu'elle a payée, la retirer d'un coup d'pouce). Un **bandeau rouge** reste en haut de l'écran : « Vous agissez à la place de X — tout ce que vous voyez est sa version » ; le toucher ramène à son propre compte. Chaque action est notée « fait par Y (admin) à sa place ». Pas d'« Agir pour » sur un autre administrateur.
 - Pour ne pas surcharger, seuls quelques gestes « Admin » restent directement dans les écrans : « Qui s'en occupe… » sur une ligne (ajouter / retirer des personnes), « Inscrire quelqu'un… » sur un créneau, « Réponses de chacun » dans Présence, et cocher la ligne de quelqu'un d'autre par sa case (plus de bouton « Cocher pour… »). Tout le reste passe par « Agir pour… ».
 
-**Découpage de la maquette par phase (proposé le 2026-12-10, à confirmer par Félicien)**
+**Découpage de la maquette par phase (proposé le 2026-12-10, validé par Félicien le 2026-12-11)**
 - Phase 1 : barre du bas, accueil, Coup d'pouce (lignes), événements, page « Nouvel événement », checklist (repli, ouverte à tous, bibliothèque de lignes, « Qui s'en occupe… »), historique, modèles, Plus, popups Merci / Au revoir / Bravo, comptes au style de la maquette ; puis présence (onglet, sondage de l'accueil, « Réponses de chacun »).
 - Phase 2 : onglet Dépenses, résumé WhatsApp. Phase 3 : créneaux (planning, Coup d'pouce, « Inscrire quelqu'un… »). Phase 4 : cloche, notifications, rappels par ligne, Plus › Notifications.
 - « Agir pour… » : après la phase 1, conception technique à part.
+
+**Décidé le 2026-12-11 (Félicien)**
+- Plan de la phase 1 validé (`AI/Pending/Checklists.md`) : découpage ci-dessus ; check-lists créées par le bureau, un membre ajoute des tâches ; Coup d'pouce et bibliothèque de tâches calculés, sans table ; date d'événement facultative (tâches reprises « sans date », échéances posées ensuite) ; création d'événement par la page complète seulement.
+- À l'écran : « tâche » au lieu de « ligne », « check-list » au lieu de « liste » (§5.2).
+- Kermesse 2027 : samedi 5 juin, parc de l'IME (réunion du 2026-11-12).
+- Après l'audit du plan : un membre ne se met que sur une tâche libre ou « ouverte à tous » ; les échéances suivent la date de l'événement (chaque tâche garde son J-x, recalculé si la date change ou est fixée plus tard) ; tâches hors événement dans un événement permanent **« Vie de l'asso »** ; le bureau **modifie un événement** (titre, type, date, heure, lieu, statut, suppression) et **renomme / supprime une check-list**, avec confirmation.
+- Choix de l'agent (même jour) : un événement sort de Coup d'pouce quand le bureau le passe à « terminé » (pas à sa date : les tâches J+1 à J+7 restent proposées) ; type « vente » ajouté (chocolats, fleurs…).
 
 **Reste à trancher**
 1. ~~Photos de justificatifs~~ : la personne qui a saisi, le trésorier et les administrateurs (2026-12-09).

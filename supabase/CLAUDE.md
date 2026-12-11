@@ -12,11 +12,11 @@ Base, droits (RLS) et réglages. **Écrire les RLS avant les écrans** qui lisen
 | `0005_droits_par_defaut` | Retire les droits implicites d'`anon` / `authenticated` (tables, séquences, fonctions) ; remet le strict nécessaire |
 | `0006_creation_par_admin` | Ticket de création de compte par un admin (`admin_account_tickets`, `has_admin_ticket`) ; remplace le test `app_metadata` de 0004 dans les triggers d'inscription |
 | `0007_checklists` | `is_bureau()`, tables `events`, `sections`, `items`, `item_assignees`, `item_log` (rempli par trigger), `templates`, `template_items` ; fonctions `apply_template`, `save_section_as_template`, `create_event` ; GRANT + RLS |
-| `0008_modeles_initiaux` | Modèles génériques tirés de la fête de Noël 2026 (aucune donnée personnelle) |
+| `0008_modeles_initiaux` | Modèles génériques tirés de la fête de Noël 2026 (aucune donnée personnelle) ; événement permanent « Vie de l'asso » |
 | `functions/admin-comptes/` | Edge Function : ce qui exige la clé `service_role` (créer un compte, mot de passe provisoire, supprimer) |
 | `tests/0001_profiles_rls.sql` | Droits de `profiles` / `app_settings` / anon, via les vrais triggers d'inscription, code temporaire, `rollback` final. Résultat attendu : toutes les lignes `ok` |
 | `tests/0004_gestion_comptes_rls.sql` | RPC admin refusées aux non-admins, dernier admin protégé, trésorier unique, journal lisible des seuls admins, compte créé par un admin (ticket, casse, ticket périmé) ; `rollback` final, toutes les lignes `ok` |
-| `tests/0007_checklists_rls.sql` | Droits des checklists par rôle (membre, bureau, en attente), `rollback` final |
+| `tests/0007_checklists_rls.sql` | Droits des checklists par rôle (membre, bureau, admin, en attente, anon), `rollback` final |
 
 ## Gestion des comptes (cahier §4, §5.12)
 - **Changements de `profiles`** (statut, rôle) : `update` direct depuis la page, autorisé par `profiles_admin_update`. Le reste passe par des RPC `security definer` qui **vérifient elles-mêmes** `is_admin()` (elles contournent les RLS) :
@@ -62,9 +62,11 @@ on conflict (key) do update set value = excluded.value;
 - Statut `valide` requis pour toute lecture ; `is_validated()` / `is_admin()` (security definer) servent aux politiques.
 - Seuls les admins modifient rôle, statut, `is_treasurer`. Seul le trésorier (`is_treasurer`) vérifie / pointe les dépenses.
 - Le code d'invitation est vérifié par une fonction SQL, stocké haché dans `app_settings`, jamais dans la page.
-- Checklists : tout compte validé lit, ajoute une ligne, modifie texte / détails / échéance et se désigne ou se retire lui-même ; **cocher / décocher** : la ligne m'est confiée ou n'est à personne (ni compte ni `other_people`), sinon `is_admin()` — garanti par trigger sur `items` (une politique ne distingue pas les colonnes) ; écrire `events`, `sections`, un modèle, `items.open_to_all` : `is_bureau()` (bureau ou admin) ; désigner ou retirer un autre compte, écrire `other_people` (actions « Admin ») : `is_admin()` ; supprimer une ligne : `created_by` ou `is_bureau()`.
+- Checklists : tout compte validé lit, ajoute une ligne, modifie texte / détails / échéance et se retire lui-même ; **se désigner** : seulement sur une ligne libre (ni compte ni `other_people`) ou `open_to_all` (politique INSERT sur `item_assignees`), sinon `is_admin()` ; **cocher / décocher** : la ligne m'est confiée ou n'est à personne (ni compte ni `other_people`), sinon `is_admin()` — garanti par trigger sur `items` (une politique ne distingue pas les colonnes) ; écrire `events`, `sections`, un modèle, `items.open_to_all` : `is_bureau()` (bureau ou admin) ; désigner ou retirer un autre compte, écrire `other_people` (actions « Admin ») : `is_admin()` ; supprimer une ligne : `created_by` ou `is_bureau()`.
 - `item_log` : écrit seulement par trigger, jamais par la page ; `actor_id` (qui a fait le geste) et `profile_id` (pour qui) diffèrent quand un admin agit pour quelqu'un. Actions : `coche`, `decoche`, `pris`, `rendu`, `designe`, `retire`. Lu par tout compte validé (journal de l'événement).
 - `create_event(p_event jsonb, p_sections jsonb) returns uuid` (security invoker, une transaction) : crée l'événement, ses thèmes et leurs lignes ; `p_sections` = `[{title, template_id, items:[{text, details, offset_days}]}]`, `due_date = start_date + offset_days`.
+- Échéances : `items.offset_days` est la référence (nul = sans date) ; `items.due_date` est recalculée par trigger (insert / update de `offset_days`, update de `events.start_date`) ; `start_date` nul → `due_date` nul. La page n'écrit jamais `due_date`.
+- `events.type` : `text` + `check` (loto, noel, kermesse, vtc, vente, reunion, asso, autre) ; `asso` = « Vie de l'asso », sans date, un seul (index unique partiel).
 - `items.open_to_all` : plusieurs comptes peuvent se désigner ; la ligne reste proposée à ceux qui n'y sont pas.
 - Les données réelles (événement vitrine de Noël) s'insèrent par l'éditeur SQL / MCP, jamais par un fichier de `migrations/`.
 - Un membre ne lit que ses propres dépenses ; bureau et admins voient toutes les dépenses ; photos (bucket privé) : lecture par le saisissant (`created_by`), le trésorier (`is_treasurer`) et les admins ; personne d'autre.

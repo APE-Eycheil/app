@@ -23,7 +23,9 @@ events ─< sections (thèmes) ─< items ─< item_assignees, item_log
 templates ─< template_items          (sections.template_id = modèle d'origine)
 ```
 - **Tâche = ligne de liste = `items`.** Pas de table de tâches ni de listes à part ; les champs de courses (magasin, quantité, prix, `expense_id`) s'ajoutent à `items` en phase 2.
-- Échéance absolue sur `items.due_date` ; échéance relative (`offset_days`, J-x) sur `template_items` seulement. J = `events.start_date`.
+- Échéance relative (`offset_days`, J-x) sur `items` comme sur `template_items` ; `items.due_date` en découle (trigger), suit la date de l'événement et reste nulle tant qu'elle n'est pas fixée. J = `events.start_date`.
+- Tâches hors événement : événement permanent « Vie de l'asso » (type `asso`, sans date).
+- Événement ouvert = statut ni terminé ni annulé : Coup d'pouce et l'accueil ne montrent que ceux-là.
 - Appliquer un modèle / enregistrer un thème comme modèle : fonctions SQL `apply_template`, `save_section_as_template` (security invoker : les RLS s'appliquent, une seule transaction).
 - « Qui » : comptes dans `item_assignees` + `items.other_people` (prénoms sans compte : parents occasionnels, mamans qui cuisinent).
 - Droits : tout compte validé lit tout, ajoute des lignes, modifie le texte, se désigne et se retire lui-même, coche une ligne à lui ou à personne ; créer/modifier un événement, un thème, un modèle, ouvrir une ligne à tous : bureau / admin ; désigner quelqu'un d'autre ou cocher une ligne confiée à d'autres (actions « Admin ») : admin seulement ; supprimer une ligne : son auteur, ou bureau / admin. Détail : `supabase/CLAUDE.md` (Invariants).
