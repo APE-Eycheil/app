@@ -10,7 +10,7 @@ const VIEWS = {
   forgot: { bare: true },
   reset: { bare: true },
   home: { title: 'Accueil', tab: 'home', init: () => initHome() },
-  pouce: { title: 'Coup d\'pouce', tab: 'pouce', init: () => initPouce() },
+  pouce: { title: 'Coup d\'pouce', tab: 'pouce', init: tab => initPouce(tab) },
   events: { title: 'Événements', tab: 'events', init: () => initEvents() },
   event: { title: 'Événement', parent: 'events', tab: 'events', init: eventId => initEvent(eventId) },
   newevent: { title: 'Nouvel événement', parent: 'events', tab: 'events', init: () => initNewEvent() },

@@ -17,7 +17,7 @@ Chargé dans l'ordre par `index.html` (avec `?v=N`). Mobile d'abord.
 | `admin.css` | Vues « Comptes », « Mon compte » et « Plus » : lignes de comptes (`.account-row`), bandeau violet, `.btn-row`, `.audit-list`, carte du compte et menu de Plus, carte « Espace admin », `.counter` |
 
 ## Palette (maquette validée le 2026-12-09)
-Valeurs claires de référence ; chaque token a sa version sombre dans `variables.css` (dérivée par nous : la maquette n'a que le thème clair ; l'accent et l'orange gardent la même valeur, le texte d'un lien passe par `--link`, éclairci en sombre). Noms : `--bg --surface --border --separator --text-1 --text-2 --link --accent --accent-bg --orange --orange-text --orange-bg --success --success-bg --success-text --danger --danger-bg --counter --admin --admin-bg --admin-border --acting-for`.
+Valeurs claires de référence ; chaque token a sa version sombre dans `variables.css` (dérivée par nous : la maquette n'a que le thème clair ; l'accent et l'orange gardent la même valeur, le texte d'un lien passe par `--link`, éclairci en sombre). Noms : `--bg --surface --border --separator --text-1 --text-2 --white (texte sur fond coloré) --link --accent --accent-bg --orange --orange-text --orange-bg --success --success-bg --success-text --danger --danger-bg --counter --admin --admin-bg --admin-border --acting-for`.
 
 | Usage | Valeur |
 |---|---|

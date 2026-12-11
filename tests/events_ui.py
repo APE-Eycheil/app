@@ -120,6 +120,16 @@ def run(page):
     page.get_by_role('checkbox', name='Cocher : Gobelets').click(force=True)
     check('ligne d\'un autre : message explicite, aucun appel', 'Seuls Lucille ou un administrateur' in page.inner_text('#event-error') and len(calls(page, 'setItemDone')) == 2)
 
+    # « Annuler » du Bravo après un rechargement de la page : agit sur la tâche rechargée, pas sur l'ancien objet
+    page.get_by_role('checkbox', name='Cocher : Nappes').click()
+    page.wait_for_selector('#bravo')
+    page.evaluate("db_.event.sections[0].items[3].done = true; reloadEvent()")
+    page.wait_for_function("currentEvent.sections[0].items[3].done === true")
+    page.locator('#bravo').get_by_role('button', name='Annuler').click()
+    page.wait_for_function("calls.filter(c => c[0] === 'setItemDone').length === 4")
+    check('Bravo › Annuler après rechargement : décoche la tâche rechargée', calls(page, 'setItemDone')[3][1:] == ['i4', False] and page.evaluate('currentEvent.sections[0].items[3].done') is False)
+    page.evaluate("db_.event.sections[0].items[3].done = false; 0")
+
     # Prendre
     page.locator('.item', has_text='Commander les jus').locator('.item__claim').click()
     page.wait_for_selector('.popup')
@@ -143,9 +153,23 @@ def run(page):
     check('rendre : popup d\'au revoir', 'à une prochaine fois' in page.inner_text('.popup h2') and calls(page, 'unclaimItem')[0][1] == 'i1')
     page.get_by_role('button', name='D\'accord').click()
 
+    # Texte édité puis « Fermer » pendant l'enregistrement : le nouveau texte reste affiché
+    page.evaluate("window.saveItemOrig = saveItem; saveItem = async item => { await new Promise(r => setTimeout(r, 300)); return saveItemOrig(item); }; 0")
+    page.get_by_role('button', name='Fermer').click()
+    page.get_by_role('button', name='Commander les jus').click()
+    page.locator('.item-editor').get_by_label('Texte').fill('Jus bio')
+    page.get_by_role('button', name='Fermer').click()
+    check('texte édité puis Fermer : nouveau texte affiché sans attendre la réponse', page.get_by_role('button', name='Jus bio').count() == 1)
+    page.wait_for_function("!calls.slice(-1)[0] || calls.slice(-1)[0][0] === 'saveItem'")
+    page.wait_for_timeout(500)
+    page.get_by_role('button', name='Jus bio').click()
+    page.locator('.item-editor').get_by_label('Texte').fill('Commander les jus')
+    page.get_by_role('button', name='Fermer').click()
+    page.wait_for_timeout(500)
+    page.evaluate("saveItem = saveItemOrig; 0")
+
     # Échap sans enregistrer
     before = len(calls(page, 'saveItem'))
-    page.get_by_role('button', name='Fermer').click()
     page.get_by_role('button', name='Commander les jus').click()
     page.locator('.item-editor').get_by_label('Texte').fill('Autre texte')
     page.keyboard.press('Escape')

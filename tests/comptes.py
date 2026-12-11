@@ -144,9 +144,9 @@ def run(page, admin, membre, attente):
     ok = admin_action(page, lambda: page.click('#admin-create-form button[type=submit]'))
     check('admin : compte créé et validé', ok and card(page, '[TEST] Créé').locator('.pill', has_text='Membre').count() == 1)
 
-    ok = admin_action(page, lambda: sheet_button(page, attente_name, 'Désactiver').click())
+    ok = admin_action(page, lambda: (sheet_button(page, attente_name, 'Désactiver').click(), page.locator('.sheet').get_by_role('button', name='Oui, désactiver').click()))
     check('admin : compte désactivé', ok and card(page, attente_name).locator('.pill', has_text='Désactivé').count() == 1)
-    ok = admin_action(page, lambda: sheet_button(page, attente_name, 'Supprimer').click())
+    ok = admin_action(page, lambda: (sheet_button(page, attente_name, 'Supprimer').click(), page.locator('.sheet').get_by_role('button', name='Oui, supprimer').click()))
     check('admin : compte supprimé', ok and page.locator('.account-row', has_text=attente_name).count() == 0)
 
     card(page, admin_name).locator('.account-row__open').click()

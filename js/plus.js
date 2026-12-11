@@ -2,13 +2,12 @@
 // PLUS — carte du compte, menu, « Espace admin » (admins seulement : droits contrôlés par la base).
 // ═══════════════════════════════════════════════════════════════════════════════
 function initPlus() {
-  const isAdmin = currentProfile.role === 'admin';
   document.getElementById('plus-initial').textContent = currentProfile.firstname.charAt(0).toUpperCase();
   document.getElementById('plus-name').textContent = currentProfile.firstname;
   document.getElementById('plus-role').textContent = describeRole(currentProfile);
-  document.getElementById('nav-admin').hidden = !isAdmin;
+  document.getElementById('nav-admin').hidden = !isAdmin();
   showMessage('plus-pending-count', '');
-  if (isAdmin) {
+  if (isAdmin()) {
     loadAccounts()
       .then(accounts => {
         const pending = accounts.filter(a => a.status === 'en_attente').length;

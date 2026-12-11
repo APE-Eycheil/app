@@ -157,7 +157,7 @@
   border: 2px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
-  color: #fff;
+  color: var(--white);
   font-weight: 700;
   content: '';
 }

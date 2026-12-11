@@ -50,19 +50,9 @@ function mergeSections(groups) {
   return sections;
 }
 
-function makePickBox(label, state, onToggle) {
-  const box = makeElement('button', 'checkbox');
-  box.type = 'button';
-  box.setAttribute('role', 'checkbox');
-  box.setAttribute('aria-checked', state);
-  box.setAttribute('aria-label', label);
-  box.addEventListener('click', onToggle);
-  return box;
-}
-
 function buildPickCard(group) {
   const checkedCount = group.items.filter(item => item.checked).length;
-  const state = checkedCount === 0 ? 'false' : checkedCount === group.items.length ? 'true' : 'mixed';
+  const state = checkedCount === 0 ? false : checkedCount === group.items.length ? true : 'mixed';
   const isOpen = newEvent.openGroups.has(group);
   const card = makeElement('section', 'card section-card');
   const head = makeElement('div', 'pick-head');
@@ -75,8 +65,8 @@ function buildPickCard(group) {
     else newEvent.openGroups.add(group);
     renderPickPanel();
   });
-  head.append(makePickBox(`Tout reprendre : ${group.title}`, state, () => {
-    group.items.forEach(item => { item.checked = state !== 'true'; });
+  head.append(makeCheckbox(`Tout reprendre : ${group.title}`, state, () => {
+    group.items.forEach(item => { item.checked = state !== true; });
     renderPickPanel();
   }), toggle);
   card.append(head);
@@ -87,7 +77,7 @@ function buildPickCard(group) {
       const main = makeElement('div', 'item__main');
       main.append(makeElement('span', 'item__text', item.text), makeElement('div', 'item__meta', ''));
       main.lastChild.append(makeElement('span', 'item__due', describePickedDue(item)));
-      row.append(makePickBox(`Reprendre : ${item.text}`, String(item.checked), () => { item.checked = !item.checked; renderPickPanel(); }), main);
+      row.append(makeCheckbox(`Reprendre : ${item.text}`, item.checked, () => { item.checked = !item.checked; renderPickPanel(); }), main);
       list.append(row);
     });
     card.append(list);
@@ -103,13 +93,7 @@ function renderPickPanel() {
     makeButton('Tout décocher', 'btn--link', () => { groups.forEach(group => group.items.forEach(item => { item.checked = false; })); renderPickPanel(); }));
   const emptyText = newEvent.pickTab === 'last' ? 'Pas de dernière édition pour ce type : pars d\'un modèle.' : 'Aucun modèle.';
   panel.replaceChildren(...(groups.length ? [toolbar, ...groups.map(buildPickCard)] : [makeElement('p', 'empty', emptyText)]));
-  const tabs = document.getElementById('newevent-tabs');
-  tabs.replaceChildren(...PICK_TABS.map(tab => {
-    const button = makeButton(tab.label, 'tab', () => { newEvent.pickTab = tab.id; renderPickPanel(); });
-    button.setAttribute('role', 'tab');
-    button.setAttribute('aria-selected', String(tab.id === newEvent.pickTab));
-    return button;
-  }));
+  makeTabs(document.getElementById('newevent-tabs'), PICK_TABS, newEvent.pickTab, id => { newEvent.pickTab = id; renderPickPanel(); });
   const sections = mergeSections([...newEvent.groups.last, ...newEvent.groups.models]);
   const taskCount = sections.reduce((total, section) => total + section.items.length, 0);
   const sectionCount = sections.length;
@@ -126,11 +110,19 @@ function renderLessons() {
 // Charge la dernière édition du type et remet la sélection par défaut (dernière édition cochée, modèles non).
 async function loadPickSources() {
   showMessage('newevent-error', '');
+  const type = newEvent.type;
+  newEvent.lastEdition = null; // vidé avant l'attente : un échec ou une réponse tardive ne laisse pas les tâches de l'ancien type
+  newEvent.groups.last = [];
+  renderLessons();
+  renderPickPanel();
   try {
-    newEvent.lastEdition = await loadLastEdition(newEvent.type);
-    newEvent.groups.last = makeLastEditionGroups(newEvent.lastEdition);
+    const edition = await loadLastEdition(type);
+    if (newEvent.type === type) { // une réponse d'un type abandonné est ignorée
+      newEvent.lastEdition = edition;
+      newEvent.groups.last = makeLastEditionGroups(edition);
+    }
   } catch (e) {
-    showMessage('newevent-error', e.message);
+    if (newEvent.type === type) showMessage('newevent-error', e.message);
   }
   newEvent.groups.models.forEach(group => group.items.forEach(item => { item.checked = false; }));
   newEvent.openGroups.clear();

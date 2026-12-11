@@ -60,7 +60,7 @@
   padding: 0 6px;
   border-radius: var(--radius-pill);
   background: var(--counter);
-  color: #fff;
+  color: var(--white);
   font-size: 0.75rem;
   line-height: 22px;
   text-align: center;

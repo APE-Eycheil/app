@@ -35,12 +35,12 @@ function buildLastEditionCard(lastEdition) {
 // Une phrase par ligne du journal ; actor_name nul = geste sans compte (import).
 function describeLogEntry(entry) {
   const actor = entry.actor_name || 'Quelqu\'un';
-  const target = entry.profile_name && entry.profile_name !== entry.actor_name ? entry.profile_name : null;
+  const target = entry.profile_name && entry.profile_id !== entry.actor_id ? entry.profile_name : null; // comptes comparés, pas les prénoms (homonymes)
   const task = `« ${entry.item_text} »`;
   const phrases = {
     cree: `${actor} a créé l'événement`,
-    coche: `${actor} a coché ${task}${target ? ` pour ${target}` : ''}`,
-    decoche: `${actor} a décoché ${task}${target ? ` pour ${target}` : ''}`,
+    coche: `${actor} a coché ${task}`,
+    decoche: `${actor} a décoché ${task}`,
     pris: `${actor} s'occupe de ${task}`,
     rendu: `${actor} ne s'occupe plus de ${task}`,
     designe: `${target || actor} a été désigné pour ${task}${target ? ` par ${actor} (admin)` : ''}`,

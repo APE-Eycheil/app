@@ -77,11 +77,20 @@ def run(page):
     page.wait_for_function("calls.filter(c => c[0] === 'setItemDone').length === 2")
     check('accueil : Annuler décoche', calls(page, 'setItemDone')[1][1:] == ['m1', False])
 
+    # « Tous mes coups de pouce » ouvre « Mes coups de pouce » ; le gros bouton, ensuite, « À prendre »
+    page.get_by_role('button', name='Tous mes coups de pouce, finalisés compris ›').click()
+    page.wait_for_selector('.pouce-card')
+    check('« Tous mes coups de pouce » : onglet Mes coups de pouce', page.get_by_role('tab', name='Mes coups de pouce').get_attribute('aria-selected') == 'true')
+    page.evaluate("showView('home')")
+    page.wait_for_selector('.home-pouce')
+
     # ── Coup d'pouce : à prendre ──
     page.click('.home-pouce')
     page.wait_for_selector('.pouce-card')
+    check('gros bouton Coup d\'pouce : onglet À prendre', page.get_by_role('tab', name='À prendre').get_attribute('aria-selected') == 'true')
+    page.wait_for_selector('.pouce-card')
     check('pouce : onglet allumé, groupes par événement', page.get_attribute('#tab-pouce', 'aria-current') == 'page' and page.locator('#pouce-panel h2').all_inner_texts() == ['[TEST] Fête', 'Vie de l\'asso'])
-    check('pouce : 3 cartes, pastille « Ouvert à tous · 1 participants »', page.locator('.pouce-card').count() == 3 and 'Ouvert à tous · 1 participants' in page.inner_text('#pouce-panel'))
+    check('pouce : 3 cartes, pastille « Ouvert à tous · 1 participant »', page.locator('.pouce-card').count() == 3 and 'Ouvert à tous · 1 participant' in page.inner_text('#pouce-panel'))
     check('pouce : « Je participe aussi » sur la ligne ouverte à tous', page.get_by_role('button', name='Je participe aussi').count() == 1)
     page.locator('.pouce-card', has_text='Commander les jus').get_by_role('button', name='Lire le détail ›').click()
     page.wait_for_selector('.sheet')

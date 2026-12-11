@@ -65,25 +65,15 @@ function buildStepRow(template, step) {
 }
 
 function buildAddStepForm(template) {
-  const form = makeElement('form', 'item-add');
-  const input = Object.assign(document.createElement('input'), { type: 'text', className: 'form-input item-add__input', placeholder: 'Ajouter une étape…', maxLength: 300 });
-  input.setAttribute('aria-label', `Ajouter une étape à « ${template.title} »`);
-  const add = makeButton('➕', 'btn--accent', () => form.requestSubmit());
-  add.setAttribute('aria-label', 'Ajouter');
-  form.append(input, add);
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    if (input.value.trim()) {
-      try {
-        template.template_items.push(await saveTemplateItem({ template_id: template.id, text: input.value.trim(), position: template.template_items.length }));
-      } catch (e) {
-        reportTemplateError(e);
-      }
-      redrawTemplate(template);
-      document.querySelector(`[data-template-id="${template.id}"] .item-add__input`).focus();
+  return makeAddForm('Ajouter une étape…', `Ajouter une étape à « ${template.title} »`, async text => {
+    try {
+      template.template_items.push(await saveTemplateItem({ template_id: template.id, text, position: template.template_items.length }));
+    } catch (e) {
+      reportTemplateError(e);
     }
+    redrawTemplate(template);
+    document.querySelector(`[data-template-id="${template.id}"] .item-add__input`).focus();
   });
-  return form;
 }
 
 function buildTemplateCard(template) {

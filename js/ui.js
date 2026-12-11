@@ -86,3 +86,61 @@ function makeOffsetEditor(offset, label, onChange) {
   );
   return wrap;
 }
+
+// ── Onglets ───────────────────────────────────────────────────────────────────
+// `tabs` : [{ id, label }] ; `onSelect(id)` redessine (l'appelant rappelle makeTabs avec le nouvel onglet actif).
+function makeTabs(container, tabs, activeId, onSelect) {
+  container.replaceChildren(...tabs.map(tab => {
+    const button = makeButton(tab.label, 'tab', () => onSelect(tab.id));
+    button.setAttribute('role', 'tab');
+    button.setAttribute('aria-selected', String(tab.id === activeId));
+    return button;
+  }));
+}
+
+// ── Case à cocher ─────────────────────────────────────────────────────────────
+// `state` : true / false / 'mixed' (aria-checked).
+function makeCheckbox(label, state, onToggle) {
+  const box = makeElement('button', 'checkbox');
+  box.type = 'button';
+  box.setAttribute('role', 'checkbox');
+  box.setAttribute('aria-checked', String(state));
+  box.setAttribute('aria-label', label);
+  box.addEventListener('click', onToggle);
+  return box;
+}
+
+// ── Formulaire d'ajout (champ + ➕, Entrée valide) ────────────────────────────
+// `onAdd(texte)` reçoit le texte non vide ; c'est lui qui redessine et rend le focus au champ `.item-add__input`.
+function makeAddForm(placeholder, ariaLabel, onAdd) {
+  const form = makeElement('form', 'item-add');
+  const input = Object.assign(document.createElement('input'), { type: 'text', className: 'form-input item-add__input', placeholder, maxLength: 300 });
+  input.setAttribute('aria-label', ariaLabel);
+  const add = makeButton('➕', 'btn--accent', () => form.requestSubmit());
+  add.setAttribute('aria-label', 'Ajouter');
+  form.append(input, add);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (input.value.trim()) onAdd(input.value.trim());
+  });
+  return form;
+}
+
+// ── Carte d'événement (liste, accueil) ────────────────────────────────────────
+// `label` facultatif : petite ligne au-dessus (« Prochain événement »).
+function makeEventCard(event, label) {
+  const card = makeElement('button', 'card event-card' + (label ? ' home-next' : ''));
+  card.type = 'button';
+  const head = makeElement('span', 'event-card__head');
+  head.append(makeElement('strong', 'event-card__title', event.title), ...[makeEventPill(event)].filter(Boolean));
+  if (label) card.append(makeElement('span', 'home-next__label', label));
+  card.append(head);
+  const when = describeEventWhen(event);
+  if (when) card.append(makeElement('span', 'event-card__when', when));
+  card.append(makeProgress(event.doneCount, event.itemCount));
+  const counts = makeElement('span', 'event-card__counts', `${event.doneCount}/${event.itemCount} faites`);
+  if (event.overdueCount) counts.append(makeElement('span', 'pill pill--late', `${event.overdueCount} en retard`));
+  card.append(counts);
+  card.addEventListener('click', () => showView('event', event.id));
+  return card;
+}

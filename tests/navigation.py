@@ -63,7 +63,8 @@ def run(page):
     check('Comptes : un en attente avec Valider / Refuser', page.locator('#admin-pending .account-row').count() == 1 and page.locator('#admin-pending').get_by_role('button', name='Refuser').count() == 1)
     page.locator('.account-row', has_text='Membre').locator('.account-row__open').click()
     check('fiche en feuille : titre et rôle modifiable', page.locator('.sheet h2').inner_text() == 'Membre' and page.locator('.sheet select').count() == 1)
-    page.locator('.sheet').get_by_role('button', name='Désactiver').click()  # confirm() accepté ci-dessous
+    page.locator('.sheet').get_by_role('button', name='Désactiver').click()
+    check('Désactiver : confirmation en place (pas de confirm())', page.locator('.sheet').get_by_role('button', name='Oui, désactiver').count() == 1)
     page.keyboard.press('Escape')
     check('Échap ferme la fiche', page.locator('.sheet').count() == 0)
     page.locator('.account-row', has_text='Test').locator('.account-row__open').click()

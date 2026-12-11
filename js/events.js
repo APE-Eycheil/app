@@ -52,22 +52,6 @@ function makeProgress(doneCount, itemCount) {
 }
 
 // ── Vue « Événements » ───────────────────────────────────────────────────────
-function buildEventCard(event) {
-  const card = makeElement('button', 'card event-card');
-  card.type = 'button';
-  const head = makeElement('span', 'event-card__head');
-  head.append(makeElement('strong', 'event-card__title', event.title), ...[makeEventPill(event)].filter(Boolean));
-  card.append(head);
-  const when = describeEventWhen(event);
-  if (when) card.append(makeElement('span', 'event-card__when', when));
-  card.append(makeProgress(event.doneCount, event.itemCount));
-  const counts = makeElement('span', 'event-card__counts', `${event.doneCount}/${event.itemCount} faites`);
-  if (event.overdueCount) counts.append(makeElement('span', 'pill pill--late', `${event.overdueCount} en retard`));
-  card.append(counts);
-  card.addEventListener('click', () => showView('event', event.id));
-  return card;
-}
-
 async function initEvents() {
   const list = document.getElementById('events-list');
   showMessage('events-error', '');
@@ -75,7 +59,7 @@ async function initEvents() {
   try {
     const events = await loadEvents();
     const sorted = [...events.filter(e => !CLOSED_EVENT_STATUSES.includes(e.status)), ...events.filter(e => CLOSED_EVENT_STATUSES.includes(e.status))];
-    list.replaceChildren(...(sorted.length ? sorted.map(buildEventCard) : [makeElement('p', 'empty', 'Aucun événement pour l\'instant.')]));
+    list.replaceChildren(...(sorted.length ? sorted.map(event => makeEventCard(event)) : [makeElement('p', 'empty', 'Aucun événement pour l\'instant.')]));
   } catch (e) {
     showMessage('events-error', e.message);
   }
@@ -104,13 +88,7 @@ function renderEventHeader() {
 }
 
 function renderEventTabs() {
-  const tabs = document.getElementById('event-tabs');
-  tabs.replaceChildren(...EVENT_TABS.map(tab => {
-    const button = makeButton(tab.label, 'tab', () => { currentEventTab = tab.id; renderEventTabs(); renderEventPanel(); });
-    button.setAttribute('role', 'tab');
-    button.setAttribute('aria-selected', String(tab.id === currentEventTab));
-    return button;
-  }));
+  makeTabs(document.getElementById('event-tabs'), EVENT_TABS, currentEventTab, id => { currentEventTab = id; renderEventTabs(); renderEventPanel(); });
 }
 
 function renderEventPanel() {

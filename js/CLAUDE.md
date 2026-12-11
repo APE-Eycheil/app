@@ -1,23 +1,23 @@
 # js/
 
-Scripts classiques chargés par `index.html` (ordre : ui, popups, data, data-checklists, auth, nav, account, admin, events, item-edit, checklist, history, templates, newevent, plus, app) (avec `?v=N`). Fonctions globales, pas de modules ES.
+Scripts classiques chargés par `index.html` (ordre : config, utils, ui, popups, data, data-checklists, auth, nav, account, admin, events, item-edit, checklist, history, templates, newevent, pouce, home, plus, app) (avec `?v=N`). Fonctions globales, pas de modules ES.
 
 | Fichier | Rôle |
 |---|---|
 | `config.js` | URL + clé publique Supabase |
 | `utils.js` | Fonctions pures : `escapeHtml`, `addDays`, `dayOffset(date, eventDate)` (→ -3), `formatOffset(n)` (→ « J-3 », « J », « J+1 »), `formatShortDate` (« mar. 8 déc. »), `isOverdue(item)` (`done`, `due_date`), `todayString()` (date locale), `formatCountdown(eventDate)` (« Jour J », « Dans 93 jours »). Dates `AAAA-MM-JJ` découpées à la main, jamais `new Date('AAAA-MM-JJ')` ni `toISOString()` |
-| `ui.js` | Helpers DOM partagés : `showMessage`, `makeReorderBtns`, `syncReorderBtns`, `setReorderDisabled`, `isAdmin()` / `isBureau()` (affichage seulement), `makeField(libellé, champ)` (`<label for>`), `makeConfirmedAction(libellé, question, confirmation, action)` (confirmation en place), `makeOffsetEditor(offset, libellé, onChange)` (−1 j / +1 j / Sans date) |
+| `ui.js` | Helpers DOM partagés : `showMessage`, `makeReorderBtns`, `syncReorderBtns`, `setReorderDisabled`, `isAdmin()` / `isBureau()` (affichage seulement), `makeField(libellé, champ)` (`<label for>`), `makeConfirmedAction(libellé, question, confirmation, action)` (confirmation en place), `makeOffsetEditor(offset, libellé, onChange)` (−1 j / +1 j / Sans date), `makeTabs(conteneur, onglets, actif, onSelect)`, `makeCheckbox(libellé, état, onToggle)` (état true / false / 'mixed'), `makeAddForm(placeholder, libellé, onAdd(texte))` (champ + ➕), `makeEventCard(événement, étiquette?)` (carte de la liste et de l'accueil) |
 | `data.js` | Accès à Supabase (avec `data-*.js`) : `initData()`, outils communs (voir « Accès aux données »), auth (`signIn`, `signUp`, `signOut`, `loadOwnProfile`, `requestPasswordReset`, `updatePassword`, `isPasswordRecoveryLink`), comptes (« Gestion des comptes ») |
 | `data-checklists.js` | Événements, check-lists, tâches, modèles (voir « Accès aux données ») |
 | `auth.js` | Connexion par e-mail, inscription (prénom, e-mail, mot de passe, code), déconnexion, `currentProfile`, mot de passe oublié / nouveau mot de passe |
 | `nav.js` | `VIEWS`, `showView(name, param)`, barre du haut, barre du bas, retour et `popstate` (voir « Navigation ») |
 | `popups.js` | `openSheet(titre, ...nœuds)` (renvoie le corps), `closeSheet`, `showThanks(lignes, onMine?)`, `showBye(lignes, onStay)`, `showBravo(onUndo)` ; helpers `makeElement`, `makeButton` |
 | `home.js` | Accueil (voir « Accueil ») |
-| `pouce.js` | Vue `pouce` : onglets « À prendre » / « Mes coups de pouce » |
+| `pouce.js` | Vue `pouce` : onglets « À prendre » / « Mes coups de pouce » ; `showView('pouce', 'mine')` ouvre le second (défaut : `take`) |
 | `events.js` | Vue `events` (cartes) et vue `event` : en-tête, chiffres (`renderEventStats`), onglets, feuille « Modifier l'événement », `reloadEvent()` (à l'ouverture et au retour au premier plan) ; état `currentEvent`, `currentEventTab` ; `EVENT_TYPE_LABELS` |
 | `newevent.js` | Vue `newevent` : page « Nouvel événement » (bureau / admin) |
 | `checklist.js` | Onglet Checklist : `renderChecklist`, carte d'un thème (`buildSectionCard`, `refreshSection(section)` remplace la carte et les chiffres), ajout de tâche, bibliothèque, renommer / supprimer / modèle, feuille « Ajouter une check-list » ; état `openItemId`, `collapsedSectionIds` |
-| `item-edit.js` | Une tâche : ligne fermée (`buildItem`), droits d'affichage (`canCheckItem`…), cocher, prendre / rendre, éditeur en place, feuille « Qui s'en occupe… » ; messages dans `#event-error` |
+| `item-edit.js` | Une tâche : ligne fermée (`buildItem`), droits d'affichage (`canCheckItem`…), cocher, prendre / rendre, éditeur en place (`saveItemFields` pose les champs avant l'attente ; `findCurrentItem(id)` retrouve la tâche après un rechargement), feuille « Qui s'en occupe… » ; messages dans `#event-error` |
 | `history.js` | Onglet Historique d'un événement : leçons, leçons de la dernière édition, journal |
 | `templates.js` | Vue `templates` (« Modèles de check-lists ») : lecture pour tous ; bureau / admin : renommer, créer, supprimer un modèle, éditer ses étapes en place (texte, détails, J-x −1 j / +1 j / Sans date, tri par J-x), ajouter / supprimer une étape |
 | `plus.js` | Vue `plus` : carte du compte (initiale, prénom, rôle), menu (Mon compte, Modèles de check-lists, Se déconnecter), carte « Espace admin » avec compteur des comptes en attente |
@@ -102,10 +102,9 @@ Dans l'ordre : « Bonjour <prénom> » + date du jour · gros bouton orange « C
 - `updatePassword(pw)` (8 caractères minimum) puis `signOut()` et retour à `view-login` avec un message : se reconnecter passe de nouveau par `enterWith` (statut contrôlé).
 
 ## Gestion des comptes
-- Ordre des scripts : `ui.js`, `popups.js`, `data.js`, `data-checklists.js`, `auth.js`, `nav.js`, `account.js`, `admin.js`, `plus.js`, `app.js`.
 - `data.js` : `loadAccounts()` (RPC `admin_list_accounts`), `updateProfile(id, fields)` (statut / rôle), `setTreasurer(id)`, `setInviteCode(code)`, `loadAuditLog()`, `adminCreateAccount(firstname, email, password)`, `adminSetPassword(id, password)`, `adminDeleteAccount(id)` (les trois via l'Edge Function `admin-comptes`), `updateOwnFirstname(firstname)`, `clearMustChangePassword()`, `logRefusedLogin()`. Règles côté base : `supabase/CLAUDE.md`.
 - Vue `admin`, style de la maquette : bandeau violet « Admin », « En attente de validation » (Valider / Refuser), « Tous les comptes » (ligne : initiale, prénom, rôle › ) → **fiche du compte en feuille** (rôle Membre / Bureau / Admin, « Désigner trésorier », mot de passe provisoire, désactiver / réactiver, supprimer si jamais validé ; rien sur soi-même), puis les autres sections. Mêmes fonctions de `data.js`.
-- Vue `admin` : rechargée en entier (`renderAdmin()`) après chaque action ; chaque action destructive (refuser, désactiver, supprimer, rétrograder un admin) passe par `confirm()`. Sections dans l'ordre : En attente → Comptes → Créer un compte → Code d'invitation → Journal (50 dernières lignes). Erreur de la base affichée telle quelle dans `#admin-error` (les messages des RPC sont en français).
+- Vue `admin` : rechargée en entier (`renderAdmin()`) après chaque action ; chaque action destructive (refuser, désactiver, supprimer, rétrograder un admin, transmettre le droit de trésorier) passe par la confirmation en place (`makeConfirmedAction`), jamais par `confirm()`. Sections dans l'ordre : En attente → Comptes → Créer un compte → Code d'invitation → Journal (50 dernières lignes). Erreur de la base affichée telle quelle dans `#admin-error` (les messages des RPC sont en français).
 - Mot de passe provisoire (créé ou réinitialisé par un admin) : `profile.must_change_password` → `enterWith` ouvre `view-reset` avec le message « choisis ton mot de passe », sans `currentProfile` (pas de barre, pas d'accueil). Après `updatePassword` : `clearMustChangePassword()`, déconnexion, reconnexion normale. « Annuler » = déconnexion.
 - Connexion d'un compte non validé : `logRefusedLogin()` avant `signOut()` (journal admin).
 - Vue `account` : `currentProfile` mis à jour après changement de prénom.

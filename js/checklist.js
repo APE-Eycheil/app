@@ -37,17 +37,7 @@ async function addItemToSection(section, fields) {
 }
 
 function buildAddItemForm(section) {
-  const form = makeElement('form', 'item-add');
-  const input = Object.assign(document.createElement('input'), { type: 'text', className: 'form-input item-add__input', placeholder: 'Ajouter une tâche…', maxLength: 300 });
-  input.setAttribute('aria-label', `Ajouter une tâche à « ${section.title} »`);
-  const add = makeButton('➕', 'btn--accent', () => form.requestSubmit());
-  add.setAttribute('aria-label', 'Ajouter');
-  form.append(input, add);
-  form.addEventListener('submit', event => {
-    event.preventDefault();
-    if (input.value.trim()) addItemToSection(section, { text: input.value.trim() });
-  });
-  return form;
+  return makeAddForm('Ajouter une tâche…', `Ajouter une tâche à « ${section.title} »`, text => addItemToSection(section, { text }));
 }
 
 // « Déjà utilisées dans cette check-list : » + puces « + texte » (textes absents de la carte).

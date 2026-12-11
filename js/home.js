@@ -9,29 +9,10 @@ function findNextEvent(events) {
   return events.find(event => event.start_date && event.start_date >= todayString() && !CLOSED_EVENT_STATUSES.includes(event.status)) || null;
 }
 
-function buildNextEventCard(event) {
-  const card = makeElement('button', 'card event-card home-next');
-  card.type = 'button';
-  const head = makeElement('span', 'event-card__head');
-  head.append(makeElement('strong', 'event-card__title', event.title), ...[makeEventPill(event)].filter(Boolean));
-  card.append(makeElement('span', 'home-next__label', 'Prochain événement'), head, makeElement('span', 'event-card__when', describeEventWhen(event)),
-    makeProgress(event.doneCount, event.itemCount));
-  const counts = makeElement('span', 'event-card__counts', `${event.doneCount}/${event.itemCount} faites`);
-  if (event.overdueCount) counts.append(makeElement('span', 'pill pill--late', `${event.overdueCount} en retard`));
-  card.append(counts);
-  card.addEventListener('click', () => showView('event', event.id));
-  return card;
-}
-
 // Ligne : case à cocher + texte (ouvre l'événement) + échéance.
 function buildHomeItem(item) {
   const li = makeElement('li', 'item' + (isOverdue(item) ? ' item--overdue' : ''));
-  const box = makeElement('button', 'checkbox');
-  box.type = 'button';
-  box.setAttribute('role', 'checkbox');
-  box.setAttribute('aria-checked', 'false');
-  box.setAttribute('aria-label', `Cocher : ${item.text}`);
-  box.addEventListener('click', () => finishHomeItem(item, li));
+  const box = makeCheckbox(`Cocher : ${item.text}`, false, () => finishHomeItem(item, li));
   const main = makeElement('div', 'item__main');
   const text = makeButton(item.text, 'item__text', () => showView('event', item.event.id));
   main.append(text, makeElement('span', 'item__due', describeItemWhen(item)));
@@ -72,8 +53,8 @@ function renderHome(openItems, events, myItems) {
   const mine = makeElement('section', 'card');
   mine.append(makeElement('h2', '', 'Mes coups de pouce en cours'),
     ...(current.length ? [list] : [makeElement('p', 'empty', 'Aucun coup de pouce en cours.')]),
-    makeButton('Tous mes coups de pouce, finalisés compris ›', 'btn--link', () => { poucePanel = 'mine'; showView('pouce'); }));
-  document.getElementById('home-content').replaceChildren(hello, pouce, ...(nextEvent ? [buildNextEventCard(nextEvent)] : []), mine);
+    makeButton('Tous mes coups de pouce, finalisés compris ›', 'btn--link', () => showView('pouce', 'mine')));
+  document.getElementById('home-content').replaceChildren(hello, pouce, ...(nextEvent ? [makeEventCard(nextEvent, 'Prochain événement')] : []), mine);
 }
 
 async function initHome() {

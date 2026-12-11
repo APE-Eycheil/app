@@ -26,14 +26,24 @@ function reportItemError(error) {
 }
 
 // Enregistre des champs de la tâche ; `redraw` faux pour un champ de l'éditeur (ne pas lui retirer le focus).
+// Les champs sont posés sur la tâche avant l'attente : un redessin qui arrive avant la réponse (Fermer, autre tâche) montre le nouveau texte.
 async function saveItemFields(item, section, fields, redraw = true) {
   showMessage('event-error', '');
+  Object.assign(item, fields);
   try {
     Object.assign(item, await saveItem({ id: item.id, ...fields }));
   } catch (e) {
     reportItemError(e);
+    reloadEvent(); // la base garde l'ancienne valeur : tout relire
+    return;
   }
   if (redraw) refreshSection(section);
+}
+
+// Retrouve une tâche (et sa check-list) dans l'événement affiché : la page a pu être rechargée depuis.
+function findCurrentItem(itemId) {
+  const section = currentEvent.sections.find(entry => entry.items.some(item => item.id === itemId));
+  return { section, item: section && section.items.find(item => item.id === itemId) };
 }
 
 // ── Cocher ───────────────────────────────────────────────────────────────────
@@ -47,7 +57,12 @@ async function toggleItemDone(item, section) {
       const row = await setItemDone(item.id, done);
       Object.assign(item, { done_by: row.done_by, done_at: row.done_at, done_by_name: done ? currentProfile.firstname : null });
       refreshSection(section);
-      if (done) showBravo(() => toggleItemDone(item, section));
+      if (done) {
+        showBravo(() => {
+          const current = findCurrentItem(item.id); // « Annuler » : la page a pu être rechargée entre-temps
+          if (current.item) toggleItemDone(current.item, current.section);
+        });
+      }
     } catch (e) {
       item.done = !done;
       refreshSection(section);
@@ -65,7 +80,7 @@ async function claimForMe(item, section) {
     await claimItem(item.id);
     item.assignees.push({ id: currentProfile.id, firstname: currentProfile.firstname });
     refreshSection(section);
-    showThanks([item.text, formatDue(item)], VIEWS.pouce ? () => showView('pouce') : undefined);
+    showThanks([item.text, formatDue(item)], VIEWS.pouce ? () => showView('pouce', 'mine') : undefined);
   } catch (e) {
     reportItemError(e);
   }
@@ -111,6 +126,7 @@ async function openAssigneesSheet(item, section) {
       } catch (e) {
         closeSheet();
         reportItemError(e);
+        reloadEvent(); // l'enregistrement se fait en plusieurs requêtes : l'état réel peut être partiel
       }
     });
     body.append(form);
@@ -202,13 +218,8 @@ function buildItemEditor(item, section) {
 function buildItem(item, section) {
   const isOpen = openItemId === item.id;
   const li = makeElement('li', 'item' + (item.done ? ' item--done' : '') + (isOverdue(item) ? ' item--overdue' : '') + (isOpen ? ' item--open' : ''));
-  const box = makeElement('button', 'checkbox');
-  box.type = 'button';
-  box.setAttribute('role', 'checkbox');
-  box.setAttribute('aria-checked', String(item.done));
-  box.setAttribute('aria-label', `${item.done ? 'Décocher' : 'Cocher'} : ${item.text}`);
+  const box = makeCheckbox(`${item.done ? 'Décocher' : 'Cocher'} : ${item.text}`, item.done, () => toggleItemDone(item, section));
   if (!canCheckItem(item)) box.setAttribute('aria-disabled', 'true'); // pas `disabled` : le toucher explique pourquoi
-  box.addEventListener('click', () => toggleItemDone(item, section));
 
   const main = makeElement('div', 'item__main');
   const text = makeElement('button', 'item__text', item.text);

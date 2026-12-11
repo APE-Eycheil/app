@@ -54,7 +54,7 @@ async function takeItem(item) {
 
 function buildTakeCard(item) {
   const card = makeElement('article', 'card pouce-card' + (isOverdue(item) ? ' item--overdue' : ''));
-  if (item.open_to_all) card.append(makeElement('span', 'pill pill--open-all', `Ouvert à tous · ${listParticipants(item)} participants`));
+  if (item.open_to_all) card.append(makeElement('span', 'pill pill--open-all', `Ouvert à tous · ${listParticipants(item)} participant${listParticipants(item) > 1 ? 's' : ''}`));
   card.append(makeElement('strong', 'pouce-card__text', item.text), makeElement('span', 'pouce-card__list', item.section_title),
     makeElement('span', 'item__due', formatDue(item)),
     makeButton('Lire le détail ›', 'btn--link', () => openItemDetail(item)),
@@ -144,13 +144,7 @@ function renderMine(panel) {
 
 // ── Vue ──────────────────────────────────────────────────────────────────────
 function renderPouce() {
-  const tabs = document.getElementById('pouce-tabs');
-  tabs.replaceChildren(...POUCE_TABS.map(tab => {
-    const button = makeButton(tab.label, 'tab', () => showPouceTab(tab.id));
-    button.setAttribute('role', 'tab');
-    button.setAttribute('aria-selected', String(tab.id === poucePanel));
-    return button;
-  }));
+  makeTabs(document.getElementById('pouce-tabs'), POUCE_TABS, poucePanel, showPouceTab);
   const panel = document.getElementById('pouce-panel');
   if (poucePanel === 'take') renderTake(panel);
   else renderMine(panel);
@@ -162,7 +156,8 @@ function showPouceTab(id) {
   renderPouce();
 }
 
-async function initPouce() {
+async function initPouce(tab = 'take') {
+  poucePanel = tab;
   showMessage('pouce-error', '');
   try {
     [poucePending, pouceMine] = await Promise.all([loadOpenItems(), loadMyItems()]);

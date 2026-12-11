@@ -60,23 +60,16 @@ async function runAdminAction(action, successMessage) {
 }
 
 // ── Actions ──────────────────────────────────────────────────────────────────
-function changeStatus(account, status, question) {
-  if (question && !confirm(question)) return;
+// Les actions destructives passent par la confirmation en place (`makeConfirmedAction`, ui.js), jamais par `confirm()`.
+function changeStatus(account, status) {
   runAdminAction(() => updateProfile(account.id, { status }), `${account.firstname} : ${STATUS_LABELS[status].toLowerCase()}.`);
 }
 
-function changeRole(account, select) {
-  const role = select.value;
-  const demotesAdmin = account.role === 'admin' && role !== 'admin';
-  if (demotesAdmin && !confirm(`Retirer le rôle administrateur à ${account.firstname} ?`)) {
-    select.value = account.role;
-  } else {
-    runAdminAction(() => updateProfile(account.id, { role }), `${account.firstname} : ${ROLE_LABELS[role].toLowerCase()}.`);
-  }
+function changeRole(account, role) {
+  runAdminAction(() => updateProfile(account.id, { role }), `${account.firstname} : ${ROLE_LABELS[role].toLowerCase()}.`);
 }
 
 function makeTreasurer(account) {
-  if (!confirm(`Transmettre le droit de trésorier à ${account.firstname} ? L'actuel trésorier le perd.`)) return;
   runAdminAction(() => setTreasurer(account.id), `${account.firstname} est maintenant trésorier.`);
 }
 
@@ -87,7 +80,6 @@ function setTemporaryPassword(account) {
 }
 
 function deleteAccount(account) {
-  if (!confirm(`Supprimer définitivement le compte de ${account.firstname} ?`)) return;
   runAdminAction(() => adminDeleteAccount(account.id), `Compte de ${account.firstname} supprimé.`);
 }
 
@@ -102,7 +94,19 @@ function makeRoleSelect(account) {
   select.id = id;
   select.className = 'form-input';
   Object.entries(ROLE_LABELS).forEach(([value, text]) => select.add(new Option(text, value, false, value === account.role)));
-  select.addEventListener('change', () => changeRole(account, select));
+  // Retirer le rôle admin : le choix est annulé, la confirmation en place pose le nouveau rôle.
+  let confirmation = null;
+  select.addEventListener('change', () => {
+    const role = select.value;
+    if (confirmation) confirmation.remove();
+    if (account.role === 'admin' && role !== 'admin') {
+      select.value = account.role;
+      confirmation = makeConfirmedAction(`Passer ${account.firstname} en ${ROLE_LABELS[role].toLowerCase()}`, `Retirer le rôle administrateur à ${account.firstname} ?`, 'Oui, retirer', () => changeRole(account, role));
+      wrap.append(confirmation);
+    } else {
+      changeRole(account, role);
+    }
+  });
   wrap.append(label, select);
   return wrap;
 }
@@ -114,13 +118,13 @@ function makeAccountActions(account) {
   row.className = 'btn-row';
   if (account.status === 'valide') {
     if (!isSelf) row.append(makeActionButton('Mot de passe provisoire', () => setTemporaryPassword(account), 'btn--admin'));
-    if (!account.is_treasurer) row.append(makeActionButton('Désigner trésorier', () => makeTreasurer(account), 'btn--admin'));
-    if (!isSelf) row.append(makeActionButton('Désactiver', () => changeStatus(account, 'desactive', `Désactiver le compte de ${account.firstname} ? Il ne pourra plus se connecter.`)));
+    if (!account.is_treasurer) row.append(makeConfirmedAction('Désigner trésorier', `Transmettre le droit de trésorier à ${account.firstname} ? L'actuel trésorier le perd.`, 'Oui, transmettre', () => makeTreasurer(account)));
+    if (!isSelf) row.append(makeConfirmedAction('Désactiver', `Désactiver le compte de ${account.firstname} ? Il ne pourra plus se connecter.`, 'Oui, désactiver', () => changeStatus(account, 'desactive')));
   } else {
     row.append(makeActionButton('Réactiver', () => changeStatus(account, 'valide'), 'btn--admin'));
   }
   if (!isSelf && account.status !== 'valide') {
-    row.append(makeActionButton('Supprimer', () => deleteAccount(account), 'btn--danger'));
+    row.append(makeConfirmedAction('Supprimer', `Supprimer définitivement le compte de ${account.firstname} ?`, 'Oui, supprimer', () => deleteAccount(account)));
   }
   return row;
 }
@@ -168,7 +172,7 @@ function makeAccountRow(account) {
     buttons.className = 'btn-row account-row__pending';
     buttons.append(
       makeActionButton('Valider', () => changeStatus(account, 'valide'), 'btn--accent'),
-      makeActionButton('Refuser', () => changeStatus(account, 'refuse', `Refuser la demande de ${account.firstname} ?`))
+      makeConfirmedAction('Refuser', `Refuser la demande de ${account.firstname} ?`, 'Oui, refuser', () => changeStatus(account, 'refuse'))
     );
     row.append(summary, buttons);
   } else {
