@@ -6,9 +6,14 @@ Parcours Playwright (Chromium headless), exécutés sur l'unique projet Supabase
 |---|---|
 | `inscription.py` | Inscription (mauvais code refusé, bon code accepté) → compte `en_attente` refusé à la connexion ; avec `--connexion MAIL` : compte validé → accueil, session restaurée, déconnexion |
 | `recuperation_mdp.py` | Mot de passe oublié (message identique pour un e-mail inconnu, même au 2e envoi), lien de récupération simulé (vue « nouveau mot de passe », accueil jamais ouvert, annuler) ; avec `--connexion MAIL` : changement depuis l'accueil, ancien refusé, nouveau accepté, puis remise du mot de passe d'origine. Pas besoin de `APE_TEST_CODE` |
+| `checklist.py` | Avec un compte bureau : événement « [TEST] » → ajout du modèle « Nourriture faite maison » (J-x recalculés) → ajouter, éditer, cocher, réordonner, supprimer une ligne → « Je m'en occupe » → la ligne apparaît dans « Mes lignes » → enregistrer le thème comme modèle → nettoyage |
+| `comptes.py` | Avec `--admin MAIL --membre MAIL --attente MAIL` (comptes de test admin validé, membre validé, en attente ; mot de passe commun dans `APE_TEST_PASSWORD`) : connexion en attente refusée et journalisée ; le membre ne voit pas « Comptes » ; l'admin valide/refuse un compte en attente, change un rôle, crée un compte, pose un mot de passe provisoire (nouveau mot de passe imposé à la connexion), désactive, supprime, lit le journal ; « Mon compte » : changement de prénom. Ne change pas le code d'invitation (ce serait le vrai) |
 
 ## Mode d'emploi
 - Variables d'environnement `APE_TEST_URL`, `APE_TEST_KEY` (anon du projet), `APE_TEST_CODE` : jamais dans le dépôt.
 - Le script sert le dépôt sur un port local et redirige `js/config.js` vers l'URL/clé données par ces variables (un autre projet si un jour il y en a un de test).
 - Validation du compte entre les deux passes : `update public.profiles set status = 'valide'` sur le projet (le script ne le fait pas). Comptes `test-xxxx@ape.invalid` supprimés après (`delete from auth.users where email = '…'`). `.invalid` n'est accepté que si « Confirm email » est désactivé (`supabase/CLAUDE.md`).
 - Prérequis hors dépôt : `pip install playwright`, `python -m playwright install chromium`.
+
+## Comptes de test sans code d'invitation
+Pour `comptes.py` : SQL sur le projet (MCP `execute_sql`) — pour chaque compte, `insert into public.admin_account_tickets (email)` puis insertion dans `auth.users` (mot de passe `extensions.crypt(…, gen_salt('bf'))`, `email_confirmed_at = now()`, colonnes de jetons à `''`) et `auth.identities` (`provider = 'email'`), puis `update public.profiles` (rôle, statut, `must_change_password = false`). Mot de passe tiré au hasard dans le scratchpad, jamais écrit ailleurs. Suppression après : `delete from auth.users where email like 'test-%@ape.invalid'` (le journal garde ses lignes, auteur vidé).

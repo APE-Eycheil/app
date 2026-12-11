@@ -28,3 +28,13 @@ Pièges rencontrés et post-mortems : ce qui a cassé, pourquoi, comment l'évit
 - **Symptôme** : plus de connexion ni de mail de récupération ; l'appli affiche quand même « Si un compte existe… » (message volontairement identique). API : `email_provider_disabled`, « Email logins are disabled ».
 - **Cause** : dans Sign In / Providers → Email, l'interrupteur « Enable Email provider » désactivé au lieu de « Confirm email ».
 - **À faire** : après tout réglage Auth, contrôler `GET /auth/v1/settings` (`supabase/CLAUDE.md`) ; en cas de doute sur un envoi, journal `auth_logs` filtré sur `/recover`.
+
+## Droits implicites d'`anon` / `authenticated` sur toutes les tables (2026-12-09)
+- **Symptôme** : `information_schema.role_table_grants` montrait `INSERT, UPDATE, DELETE, TRUNCATE…` pour `anon` et `authenticated` sur `profiles` et `audit_log`, malgré « Automatically expose new tables » désactivé et les `grant` précis des migrations.
+- **Cause** : `pg_default_acl` du schéma `public` (rôle `postgres`) accorde tout aux deux rôles sur chaque nouvelle table et `EXECUTE` sur chaque fonction. Seules les RLS protégeaient (le test `anon : lecture refusée` passait grâce au `revoke` sur `is_validated()`, pas sur la table).
+- **À faire** : `0005_droits_par_defaut` (déjà appliquée). Toute nouvelle table : `grant` explicites ; vérifier après migration avec `role_table_grants`.
+
+## Compte créé par l'API admin : « Code d'invitation invalide » (2026-12-09)
+- **Symptôme** : `auth.admin.createUser` avec `app_metadata: { created_by_admin: true }` échoue (`unexpected_failure`, journal Auth : « Code d'invitation invalide »).
+- **Cause** : GoTrue insère la ligne `auth.users` sans `app_metadata` personnalisé et ne l'écrit qu'ensuite ; le trigger `before insert` ne voit rien.
+- **À faire** : ticket posé avant l'appel dans une table réservée à la clé secrète (`0006_creation_par_admin`). Ne jamais se fier à `app_metadata` dans un trigger d'insertion.
