@@ -68,6 +68,25 @@ begin
 end
 $$;
 
+-- Refus pour une cause précise : violation d'unicité sur l'index ou la contrainte nommée (une autre erreur = échec).
+create function pg_temp.refused_unique(p_test text, p_sql text, p_constraint text) returns void language plpgsql as
+$$
+declare
+  v_constraint text;
+begin
+  begin
+    execute p_sql;
+    insert into resultats values (p_test, false, 'accepté');
+  exception
+    when unique_violation then
+      get stacked diagnostics v_constraint = constraint_name;
+      insert into resultats values (p_test, v_constraint is not distinct from p_constraint, coalesce(v_constraint, '?') || ' : ' || sqlerrm);
+    when others then
+      insert into resultats values (p_test, false, sqlstate || ' : ' || sqlerrm);
+  end;
+end
+$$;
+
 -- Une RLS qui refuse un update / delete ne lève pas d'erreur : on compte les lignes touchées.
 create function pg_temp.rows(p_test text, p_sql text, p_expected int) returns void language plpgsql as
 $$
@@ -268,10 +287,10 @@ select pg_temp.refused('bureau : modèle au titre déjà pris refusé (casse, es
   $q$ select public.save_section_as_template('30000000-0000-0000-0000-000000000001', '  [test] NOURRITURE ') $q$);
 select pg_temp.truth('titre déjà pris : message clair (0010)',
   $q$ select detail = 'Un modèle porte déjà ce titre.' from resultats where test = 'bureau : modèle au titre déjà pris refusé (casse, espaces)' $q$);
-select pg_temp.refused('bureau : n''insère pas un modèle au titre déjà pris',
-  $q$ insert into public.templates (title) values ('[test] boissons') $q$);
-select pg_temp.refused('bureau : ne renomme pas un modèle en un titre déjà pris',
-  $q$ update public.templates set title = '[TEST] Nourriture ' where id = '50000000-0000-0000-0000-000000000001' $q$);
+select pg_temp.refused_unique('bureau : n''insère pas un modèle au titre déjà pris',
+  $q$ insert into public.templates (title) values ('[test] boissons') $q$, 'templates_title_unique');
+select pg_temp.refused_unique('bureau : ne renomme pas un modèle en un titre déjà pris',
+  $q$ update public.templates set title = '[TEST] Nourriture ' where id = '50000000-0000-0000-0000-000000000001' $q$, 'templates_title_unique');
 select pg_temp.rows('bureau : ouvre une tâche à tous',
   $q$ update public.items set open_to_all = true where id = '40000000-0000-0000-0000-000000000003' $q$, 1);
 select pg_temp.refused('bureau : ne désigne pas un autre compte',
