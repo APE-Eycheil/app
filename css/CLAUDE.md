@@ -5,19 +5,19 @@ Chargé dans l'ordre par `index.html` (avec `?v=N`). Mobile d'abord.
 | Fichier | Rôle |
 |---|---|
 | `reset.css` | Reset global, `[hidden]` toujours respecté |
-| `variables.css` | Tokens (couleurs, espacements, rayons, taille tactile) + thème sombre automatique |
+| `variables.css` | Tokens (couleurs, espacements, rayons, hauteurs des barres, taille tactile) + thème sombre automatique (dérivé de la palette ci-dessous) |
 | `base.css` | Typographie, focus, composants réutilisables (`h2`, `.btn`, `.btn--primary`, `.btn--accent` (bouton plein dans une rangée), `.btn--danger`, `.btn--link`, `.form-input`, `.form-error`, `.form-info`, `.form-note`) |
-| `layout.css` | Barre du haut (56 px : retour, titre, badge du rôle), barre du bas (`.tabbar`, 68 px, 5 colonnes, `.tabbar-btn`, pastille orange et compteur de Coup d'pouce), `.view` (défilement entre les deux barres) |
-| `components.css` | Composants de la maquette partagés par les vues : `.card`, `.tabs` / `.tab` (onglets en pilule), `.pill` (+ `--late`, `--soon`, `--open-all`), `.chip` (prénom), `.badge-admin` et `.btn--admin` (violet, éclair), `.btn--dashed` (bouton pointillé « Ajouter… »), `.stat` (carte chiffre), `.progress`, `.checkbox` (26 px dans une cible de 44 px, états coché / partiel / interdit), `.empty` (message de liste vide) |
-| `popups.css` | Feuille du bas (`.sheet`), Merci, Au revoir, Bravo, `.toast` ; `@keyframes pop`, `burst`, `rise`, `wave` |
+| `layout.css` | Cadre (`body` en colonne : barre du haut, `#views` qui défile, barre du bas), barre du haut (56 px : retour, titre, badge du rôle), barre du bas (`.tabbar`, 68 px, une colonne par onglet affiché, `.tabbar-btn`, pastille orange et compteur de Coup d'pouce), `.view` (défilement entre les deux barres) |
+| `components.css` | Composants de la maquette partagés par les vues : `.card`, `.tabs` / `.tab` (onglets en pilule), `.pill` (+ `--late`, `--soon`, `--open-all`), `.chip` (prénom), `.avatar` (initiale), `.badge-admin` et `.btn--admin` (violet, éclair), `.btn--dashed` (bouton pointillé « Ajouter… »), `.stat` (carte chiffre), `.progress`, `.checkbox` (26 px dans une cible de 44 px, états coché / partiel / interdit), `.empty` (message de liste vide) |
+| `popups.css` | Couche `.popup-layer` (`--sheet` / `--center`), feuille du bas (`.sheet`), Merci / Au revoir (`.popup`), Bravo (`.bravo`) ; `@keyframes pop`, `burst`, `rise`, `wave` |
 | `home.css` | Accueil : bouton Coup d'pouce, carte du prochain événement |
 | `pouce.css` | Vue Coup d'pouce : bandeaux, cartes à prendre, cartes finalisées vertes |
 | `events.css` | Cartes des événements, en-tête et chiffres de la page d'un événement, page « Nouvel événement » (bandeau collant) |
 | `checklist.css` | Cartes de thème (`.section-card`, repliable), lignes (`.item`, `.item--done`, `.item--overdue`, `.item--open`), champ d'ajout, bibliothèque de lignes, échéance J-x ; aussi utilisé par `templates.js`, l'accueil et l'historique |
-| `admin.css` | Vues « Comptes », « Mon compte » et « Plus » : liste des comptes, fiche en feuille, `.btn-row`, `.audit-list`, menu de Plus, carte « Espace admin » |
+| `admin.css` | Vues « Comptes », « Mon compte » et « Plus » : lignes de comptes (`.account-row`), bandeau violet, `.btn-row`, `.audit-list`, carte du compte et menu de Plus, carte « Espace admin », `.counter` |
 
 ## Palette (maquette validée le 2026-12-09)
-Valeurs claires de référence ; chaque token a sa version sombre dans `variables.css` (à dériver : la maquette n'a que le thème clair).
+Valeurs claires de référence ; chaque token a sa version sombre dans `variables.css` (dérivée par nous : la maquette n'a que le thème clair ; l'accent et l'orange gardent la même valeur, le texte d'un lien passe par `--link`, éclairci en sombre). Noms : `--bg --surface --border --separator --text-1 --text-2 --link --accent --accent-bg --orange --orange-text --orange-bg --success --success-bg --success-text --danger --danger-bg --counter --admin --admin-bg --admin-border --acting-for`.
 
 | Usage | Valeur |
 |---|---|

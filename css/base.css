@@ -1,6 +1,5 @@
 /* ── Base ────────────────────────────────────────────────────────────────── */
 body {
-  min-height: 100vh;
   background: var(--bg);
   color: var(--text-1);
   font-family: var(--font);
@@ -62,7 +61,7 @@ label {
   min-height: var(--tap-size);
   padding: 0 var(--space-lg);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-btn);
   background: var(--surface);
   color: var(--text-1);
   font: inherit;
@@ -87,7 +86,7 @@ label {
   margin-top: var(--space-sm);
   border-color: transparent;
   background: transparent;
-  color: var(--accent);
+  color: var(--link);
 }
 
 .btn--accent {

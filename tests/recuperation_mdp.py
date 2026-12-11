@@ -95,6 +95,8 @@ def login(page, email, password):
 
 
 def change_password_from_home(page, old, new):
+    page.click('#tab-plus')
+    page.click('#nav-account')
     page.click('#btn-change-password')
     page.wait_for_selector('#view-reset:not([hidden])')
     page.fill('#reset-password', new)
@@ -109,9 +111,11 @@ def run_with_account(browser, errors, email):
     page.goto(BASE)
     login(page, email, PASSWORD)
     page.wait_for_selector('#view-home:not([hidden])')
+    page.click('#tab-plus')
+    page.click('#nav-account')
     page.click('#btn-change-password')
     page.click('#btn-reset-cancel')
-    check('annuler depuis l\'accueil : retour à l\'accueil', page.locator('#view-home').is_visible())
+    check('annuler depuis Mon compte : retour à Mon compte', page.locator('#view-account').is_visible())
 
     # Un lien de récupération ouvert avec une session déjà active ne doit pas ouvrir l'accueil.
     open_recovery_link(page)

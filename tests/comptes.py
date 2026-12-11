@@ -43,12 +43,20 @@ def login(page, email, password):
 
 
 def logout(page):
+    page.click('#tab-plus')
     page.click('#btn-logout')
     page.wait_for_selector('#view-login:not([hidden])')
 
 
 def card(page, firstname):
-    return page.locator('.account-card', has_text=firstname)
+    """Ligne d'un compte dans la vue Comptes."""
+    return page.locator('.account-row', has_text=firstname).first
+
+
+def sheet_button(page, firstname, label):
+    """Ouvre la fiche du compte (feuille du bas) et renvoie son bouton."""
+    card(page, firstname).locator('.account-row__open').click()
+    return page.locator('.sheet').get_by_role('button', name=label)
 
 
 def admin_action(page, action):
@@ -90,7 +98,8 @@ def run(page, admin, membre, attente):
     # ── Membre : pas d'accès « Comptes », change son prénom ──
     login(page, membre, PASSWORD)
     page.wait_for_selector('#view-home:not([hidden])')
-    check('membre : bouton Comptes masqué', page.locator('#nav-admin').is_hidden())
+    page.click('#tab-plus')
+    check('membre : Espace admin masqué', page.locator('#nav-admin').is_hidden())
     refused = page.evaluate("loadAccounts().then(() => 'lu', e => e.message)")
     check('membre : liste des comptes refusée par la base', 'administrateurs' in refused)
     page.click('#nav-account')
@@ -105,40 +114,46 @@ def run(page, admin, membre, attente):
     # ── Admin ──
     login(page, admin, PASSWORD)
     page.wait_for_selector('#view-home:not([hidden])')
-    check('admin : bouton Comptes visible', page.locator('#nav-admin').is_visible())
+    page.click('#tab-plus')
+    check('admin : Espace admin visible', page.locator('#nav-admin').is_visible())
+    admin_name = page.inner_text('#plus-name')
     page.click('#nav-admin')
-    page.wait_for_selector('.account-card')
-    attente_name = page.locator('#admin-pending .account-card h3').first.inner_text().split('\n')[0]
+    page.wait_for_selector('.account-row')
+    check('admin : barre du haut « Comptes » avec retour', page.inner_text('#topbar-title') == 'Comptes' and page.locator('#topbar-back').is_visible())
+    attente_name = page.locator('#admin-pending .account-row__name').first.inner_text()
     check('admin : compte en attente listé', attente_name.startswith('[TEST]'))
 
     ok = admin_action(page, lambda: card(page, attente_name).get_by_role('button', name='Valider').click())
-    check('admin : valide le compte en attente', ok and page.locator('#admin-pending .account-card').count() == 0)
+    check('admin : valide le compte en attente', ok and page.locator('#admin-pending .account-row').count() == 0)
 
-    role_select = card(page, renamed).locator('select')
-    ok = admin_action(page, lambda: role_select.select_option('bureau'))
-    check('admin : membre passé au bureau', ok and card(page, renamed).locator('.badge', has_text='Bureau').count() == 1)
+    card(page, renamed).locator('.account-row__open').click()
+    ok = admin_action(page, lambda: page.locator('.sheet select').select_option('bureau'))
+    check('admin : membre passé au bureau', ok and card(page, renamed).locator('.pill', has_text='Bureau').count() == 1)
 
     prompt_answer['value'] = 'court'
-    ok = admin_action(page, lambda: card(page, renamed).get_by_role('button', name='Mot de passe provisoire').click())
+    ok = admin_action(page, lambda: sheet_button(page, renamed, 'Mot de passe provisoire').click())
     check('admin : mot de passe trop court refusé', not ok and '8 caractères' in page.inner_text('#admin-error'))
     prompt_answer['value'] = TEMP_PASSWORD
-    ok = admin_action(page, lambda: card(page, renamed).get_by_role('button', name='Mot de passe provisoire').click())
-    check('admin : mot de passe provisoire posé', ok and card(page, renamed).locator('.badge', has_text='Mot de passe provisoire').count() == 1)
+    ok = admin_action(page, lambda: sheet_button(page, renamed, 'Mot de passe provisoire').click())
+    check('admin : mot de passe provisoire posé', ok and card(page, renamed).locator('.pill', has_text='Mot de passe provisoire').count() == 1)
 
     created_email = f'test-cree-{uuid.uuid4().hex[:6]}@ape.invalid'
     page.fill('#admin-create-firstname', '[TEST] Créé')
     page.fill('#admin-create-email', created_email)
     page.fill('#admin-create-password', TEMP_PASSWORD)
     ok = admin_action(page, lambda: page.click('#admin-create-form button[type=submit]'))
-    check('admin : compte créé et validé', ok and card(page, created_email).locator('.badge', has_text='Validé').count() == 1)
+    check('admin : compte créé et validé', ok and card(page, '[TEST] Créé').locator('.pill', has_text='Membre').count() == 1)
 
-    ok = admin_action(page, lambda: card(page, attente_name).get_by_role('button', name='Désactiver').click())
-    check('admin : compte désactivé', ok and card(page, attente_name).locator('.badge', has_text='Désactivé').count() == 1)
-    ok = admin_action(page, lambda: card(page, attente_name).get_by_role('button', name='Supprimer').click())
-    check('admin : compte supprimé', ok and card(page, attente_name).count() == 0)
+    ok = admin_action(page, lambda: sheet_button(page, attente_name, 'Désactiver').click())
+    check('admin : compte désactivé', ok and card(page, attente_name).locator('.pill', has_text='Désactivé').count() == 1)
+    ok = admin_action(page, lambda: sheet_button(page, attente_name, 'Supprimer').click())
+    check('admin : compte supprimé', ok and page.locator('.account-row', has_text=attente_name).count() == 0)
 
+    card(page, admin_name).locator('.account-row__open').click()
     check('admin : ni désactivation ni rôle sur son propre compte',
-          card(page, admin).get_by_role('button', name='Désactiver').count() == 0 and card(page, admin).locator('select').count() == 0)
+          page.locator('.sheet').get_by_role('button', name='Désactiver').count() == 0 and page.locator('.sheet select').count() == 0)
+    page.keyboard.press('Escape')
+    check('fiche fermée par Échap', page.locator('.sheet').count() == 0)
     journal = page.inner_text('#admin-audit')
     for label in ('connexion refusée', 'statut', 'rôle', 'mot de passe provisoire posé', 'compte créé', 'compte supprimé', 'prénom'):
         check(f'journal : « {label} »', label in journal)

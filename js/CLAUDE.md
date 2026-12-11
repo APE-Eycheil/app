@@ -9,8 +9,8 @@ Scripts classiques chargés par `index.html` dans cet ordre (avec `?v=N`). Fonct
 | `ui.js` | Helpers DOM partagés : `showMessage`, `makeReorderBtns`, `syncReorderBtns`, `setReorderDisabled` |
 | `data.js` | **Seul accès à Supabase** : `initData()`, auth (`signIn`, `signUp`, `signOut`, `loadOwnProfile`, `requestPasswordReset`, `updatePassword`, `isPasswordRecoveryLink`), puis `loadX()/saveX()` asynchrones par table : `loadEvents` (avec compteurs fait / total / en retard), `saveEvent`, `deleteEvent`, `createEvent(event, sections)`, `loadLastEdition(type)`, `loadEventChecklist(eventId)` (thèmes + lignes + personnes en une requête), `loadEventLog(eventId)`, `saveSection`, `deleteSection`, `saveItem`, `deleteItem`, `setItemDone`, `claimItem` / `unclaimItem`, `setItemAssignees`, `savePositions(table, ids)`, `loadMyItems` (en cours + finalisées), `loadOpenItems` (Coup d'pouce), `loadLineLibrary(titres)`, `loadProfiles` (prénoms des comptes validés), `loadTemplates`, `saveTemplate`, `deleteTemplate`, `saveTemplateItem`, `deleteTemplateItem`, `applyTemplate(eventId, templateId)`, `saveSectionAsTemplate(sectionId, title)` |
 | `auth.js` | Connexion par e-mail, inscription (prénom, e-mail, mot de passe, code), déconnexion, `currentProfile`, mot de passe oublié / nouveau mot de passe |
-| `nav.js` | `showView(name, param)`, barre du haut, barre du bas, retour (voir « Navigation ») |
-| `popups.js` | Feuille du bas (`openSheet(titre, contenu)`, `closeSheet`), « Merci ! » (`showThanks`), « À une prochaine fois » (`showBye`), « Bravo ! » (`showBravo`) |
+| `nav.js` | `VIEWS`, `showView(name, param)`, barre du haut, barre du bas, retour et `popstate` (voir « Navigation ») |
+| `popups.js` | `openSheet(titre, ...nœuds)` (renvoie le corps), `closeSheet`, `showThanks(lignes, onMine?)`, `showBye(lignes, onStay)`, `showBravo(onUndo)` ; helpers `makeElement`, `makeButton` |
 | `home.js` | Accueil (voir « Accueil ») |
 | `pouce.js` | Vue `pouce` : onglets « À prendre » / « Mes coups de pouce » |
 | `events.js` | Vue `events` (cartes des événements) et vue `event` (en-tête, 3 chiffres, onglets) |
@@ -18,8 +18,8 @@ Scripts classiques chargés par `index.html` dans cet ordre (avec `?v=N`). Fonct
 | `checklist.js` | Onglet Checklist : rendu et édition d'un thème et de ses lignes (`renderSection`, `renderItem`) ; feuille « Ajouter une check-list » |
 | `history.js` | Onglet Historique d'un événement : leçons, leçons de la dernière édition, journal |
 | `templates.js` | Vue `templates` (« Modèles de check-lists ») : lecture pour tous ; bureau / admin : renommer, créer, supprimer un modèle, éditer ses étapes en place (texte, détails, J-x −1 j / +1 j / Sans date, tri par J-x), ajouter / supprimer une étape |
-| `plus.js` | Vue `plus` : carte du compte (initiale, prénom, rôle), menu, carte « Espace admin » |
-| `account.js` | Vue « Mon compte » : prénom (modifiable), rôle, trésorier, lien « Changer mon mot de passe » ; `ROLE_LABELS` (aussi utilisé par `admin.js`) |
+| `plus.js` | Vue `plus` : carte du compte (initiale, prénom, rôle), menu (Mon compte, Se déconnecter), carte « Espace admin » avec compteur des comptes en attente |
+| `account.js` | Vue « Mon compte » : prénom (modifiable), rôle, trésorier, lien « Changer mon mot de passe » ; `ROLE_LABELS` et `describeRole(profile)` (« Administrateur · trésorier », utilisés par la barre du haut, Plus et `admin.js`) |
 | `admin.js` | Vue « Comptes » (admin) : en attente, liste des comptes → fiche d'un compte (feuille), création, code d'invitation, journal |
 | `app.js` | Point d'entrée : branche les formulaires, service worker, première vue |
 
@@ -29,6 +29,8 @@ La maquette interactive validée (hors dépôt, lien dans `AI/Pending/Maquette.m
 ## Navigation
 - **Barre du bas**, 5 onglets : Accueil · Coup d'pouce (pastille orange, compteur rouge des lignes à prendre) · Événements · Dépenses · Plus. Onglet courant : `aria-current="page"`. Un onglet dont la vue n'est pas livrée n'est pas affiché (Dépenses arrive en phase 2).
 - **Barre du haut** : flèche retour (vues filles) · titre de la vue (page `event` : titre de l'événement) · badge du rôle (`ROLE_LABELS`, « Administrateur · trésorier » si les deux).
+- `VIEWS` (dans `nav.js`) : par vue, `title`, `parent` (cible de la flèche retour), `tab` (onglet allumé), `init` (appelé à chaque affichage, par une flèche : les fonctions des vues sont cherchées à l'appel, l'ordre des scripts n'importe pas), `bare` (connexion, inscription, mot de passe : sans barres). Les onglets sont construits depuis `TABS` : seuls ceux dont `view-xxx` existe s'affichent.
+- Historique : un état `{view, param}` par vue (`history.pushState` sans changer l'adresse, le fragment `type=recovery` reste intact) ; `popstate` réaffiche la vue, mais renvoie vers `home` une vue `bare` une fois connecté, vers `login` une vue privée une fois déconnecté.
 - Vues racines : `home`, `pouce`, `events`, `plus`. Vues filles et retour : `event` → `events` ; `newevent` → `events` ; `templates`, `account`, `admin` → `plus`.
 - Les deux barres visibles seulement avec `currentProfile` (compte validé entré par `enterWith`).
 - Ajouter une vue : `<section id="view-xxx" class="view">` dans `index.html` + `js/xxx.js` (fonction `initXxx(param)`) + entrée dans `VIEWS` de `nav.js` (titre, parent, onglet actif). Même numéro `?v=` pour le nouveau script.
@@ -84,7 +86,7 @@ Dans l'ordre : « Bonjour <prénom> » + date du jour · gros bouton orange « C
 - `updatePassword(pw)` (8 caractères minimum) puis `signOut()` et retour à `view-login` avec un message : se reconnecter passe de nouveau par `enterWith` (statut contrôlé).
 
 ## Gestion des comptes
-- Ordre des scripts : `account.js` et `admin.js` après `nav.js`, avant `app.js`.
+- Ordre des scripts : `ui.js`, `popups.js`, `data.js`, `auth.js`, `nav.js`, `account.js`, `admin.js`, `plus.js`, `app.js`.
 - `data.js` : `loadAccounts()` (RPC `admin_list_accounts`), `updateProfile(id, fields)` (statut / rôle), `setTreasurer(id)`, `setInviteCode(code)`, `loadAuditLog()`, `adminCreateAccount(firstname, email, password)`, `adminSetPassword(id, password)`, `adminDeleteAccount(id)` (les trois via l'Edge Function `admin-comptes`), `updateOwnFirstname(firstname)`, `clearMustChangePassword()`, `logRefusedLogin()`. Règles côté base : `supabase/CLAUDE.md`.
 - Vue `admin`, style de la maquette : bandeau violet « Admin », « En attente de validation » (Valider / Refuser), « Tous les comptes » (ligne : initiale, prénom, rôle › ) → **fiche du compte en feuille** (rôle Membre / Bureau / Admin, « Désigner trésorier », mot de passe provisoire, désactiver / réactiver, supprimer si jamais validé ; rien sur soi-même), puis les autres sections. Mêmes fonctions de `data.js`.
 - Vue `admin` : rechargée en entier (`renderAdmin()`) après chaque action ; chaque action destructive (refuser, désactiver, supprimer, rétrograder un admin) passe par `confirm()`. Sections dans l'ordre : En attente → Comptes → Créer un compte → Code d'invitation → Journal (50 dernières lignes). Erreur de la base affichée telle quelle dans `#admin-error` (les messages des RPC sont en français).

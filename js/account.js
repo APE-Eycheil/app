@@ -3,12 +3,16 @@
 // ═══════════════════════════════════════════════════════════════════════════════
 const ROLE_LABELS = { membre: 'Membre', bureau: 'Bureau', admin: 'Administrateur' };
 
+// « Administrateur · trésorier » : texte du badge de la barre du haut, de Plus et de Mon compte.
+function describeRole(profile) {
+  return ROLE_LABELS[profile.role] + (profile.is_treasurer ? ' · trésorier' : '');
+}
+
 function initAccount() {
   showMessage('account-info', '');
   showMessage('account-error', '');
   document.getElementById('account-firstname').value = currentProfile.firstname;
-  document.getElementById('account-role').textContent =
-    ROLE_LABELS[currentProfile.role] + (currentProfile.is_treasurer ? ' · trésorier' : '');
+  document.getElementById('account-role').textContent = describeRole(currentProfile);
 }
 
 async function onAccountSubmit(event) {

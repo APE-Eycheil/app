@@ -1,0 +1,196 @@
+/* ── Popups : feuille du bas, Merci, Au revoir, Bravo ────────────────────── */
+.popup-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  background: var(--backdrop);
+}
+
+.popup-layer--sheet {
+  align-items: flex-end;
+}
+
+.popup-layer--center {
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 720px;
+  max-height: 88%;
+  margin: 0 auto;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--surface);
+  animation: rise 0.2s ease-out;
+}
+
+.sheet__head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--separator);
+}
+
+.sheet__head h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.sheet__close {
+  width: var(--tap-size);
+  height: var(--tap-size);
+  border: none;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.sheet__body {
+  overflow-y: auto;
+  padding: var(--space-md);
+}
+
+.popup {
+  width: 100%;
+  max-width: 360px;
+  padding: var(--space-lg) var(--space-md);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+  animation: rise 0.2s ease-out;
+}
+
+.popup h2 {
+  margin: var(--space-md) 0 var(--space-sm);
+}
+
+.popup__icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+  border-radius: var(--radius-pill);
+  background: var(--success);
+  color: #fff;
+  font-size: 2rem;
+  animation: pop 0.4s ease-out;
+}
+
+.popup__icon--wave {
+  background: var(--accent-bg);
+}
+
+.popup__icon--wave span {
+  display: inline-block;
+  animation: wave 0.8s ease-in-out 2;
+  transform-origin: 70% 70%;
+}
+
+.popup__recap {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
+  background: var(--success-bg);
+  color: var(--success-text);
+  text-align: left;
+}
+
+.popup__recap p + p {
+  margin-top: 4px;
+  font-size: 0.875rem;
+}
+
+.popup .btn-row {
+  justify-content: center;
+}
+
+/* Confettis : huit points qui partent du centre de la coche. */
+.burst {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--orange);
+  animation: burst 0.8s ease-out forwards;
+}
+
+.burst:nth-child(even) {
+  background: var(--accent);
+}
+
+.bravo {
+  position: fixed;
+  right: var(--space-md);
+  bottom: calc(var(--tabbar-height) + var(--space-sm));
+  left: var(--space-md);
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 688px;
+  margin: 0 auto;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius);
+  background: var(--success);
+  color: #fff;
+  font-weight: 700;
+  animation: rise 0.2s ease-out;
+}
+
+.bravo .btn {
+  min-height: 36px;
+  padding: 0 var(--space-md);
+  border-color: #fff;
+  background: transparent;
+  color: #fff;
+}
+
+@keyframes pop {
+  0% { transform: scale(0.3); }
+  70% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+@keyframes burst {
+  0% { opacity: 1; transform: rotate(var(--angle)) translateY(0); }
+  100% { opacity: 0; transform: rotate(var(--angle)) translateY(-56px); }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes wave {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(20deg); }
+  75% { transform: rotate(-15deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .popup,
+  .popup__icon,
+  .popup__icon--wave span,
+  .bravo {
+    animation: none;
+  }
+
+  .burst {
+    display: none;
+  }
+}

@@ -1,45 +1,131 @@
-/* ── Vues « Comptes » et « Mon compte » ──────────────────────────────────── */
-.account-card {
-  margin-top: var(--space-md);
-  padding: var(--space-md);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
+/* ── Vues « Plus », « Mon compte » et « Comptes » ────────────────────────── */
+.plus-me {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
 }
 
-.account-card h3 {
+.plus-me__role {
+  display: block;
+  color: var(--text-2);
+  font-size: 0.875rem;
+}
+
+.plus-menu {
+  padding: 0;
+  overflow: hidden;
+}
+
+.plus-menu__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: var(--tap-size);
+  padding: 0 var(--space-md);
+  border: none;
+  border-bottom: 1px solid var(--separator);
+  background: transparent;
+  color: var(--text-1);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.plus-menu__item:last-child {
+  border-bottom: none;
+}
+
+.plus-admin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  width: 100%;
+  min-height: var(--tap-size);
+  margin-top: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--admin-border);
+  border-radius: var(--radius);
+  background: var(--admin-bg);
+  color: var(--admin);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.counter {
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--counter);
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 22px;
+  text-align: center;
+}
+
+.admin-banner {
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--admin-border);
+  border-radius: var(--radius);
+  background: var(--admin-bg);
+  color: var(--admin);
+  font-weight: 600;
+}
+
+.account-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-sm);
-  font-size: 1.125rem;
+  gap: var(--space-sm) var(--space-md);
 }
 
-.account-card__meta {
-  margin-top: 4px;
-  color: var(--text-2);
-  font-size: 0.875rem;
-  overflow-wrap: anywhere;
+.account-row__open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-md);
+  min-width: 0;
+  min-height: var(--tap-size);
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
 }
 
-.badge {
-  padding: 2px var(--space-sm);
-  border-radius: var(--radius-sm);
-  background: var(--accent-bg);
-  color: var(--accent);
-  font-size: 0.75rem;
+button.account-row__open {
+  cursor: pointer;
+}
+
+.account-row__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.account-row__name {
+  display: block;
   font-weight: 700;
 }
 
-.badge--en_attente {
-  background: var(--warning-bg);
-  color: var(--warning);
+.account-row__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
 }
 
-.badge--refuse,
-.badge--desactive {
-  background: var(--danger-bg);
-  color: var(--danger);
+.account-row__pending {
+  flex-basis: 100%;
+}
+
+.account-meta {
+  color: var(--text-2);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
 }
 
 .btn-row {

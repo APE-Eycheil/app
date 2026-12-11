@@ -4,6 +4,8 @@
 // ═══════════════════════════════════════════════════════════════════════════════
 const STATUS_LABELS = { en_attente: 'En attente', valide: 'Validé', refuse: 'Refusé', desactive: 'Désactivé' };
 
+const STATUS_PILL_CLASSES = { en_attente: 'pill--soon', refuse: 'pill--late', desactive: 'pill--late' };
+
 const AUDIT_LABELS = {
   statut: 'statut',
   role: 'rôle',
@@ -29,15 +31,16 @@ function makeActionButton(label, handler, extraClass) {
   return btn;
 }
 
-function makeBadge(text, extraClass) {
-  const badge = document.createElement('span');
-  badge.className = 'badge' + (extraClass ? ' ' + extraClass : '');
-  badge.textContent = text;
-  return badge;
+function makePill(text, extraClass) {
+  const pill = document.createElement('span');
+  pill.className = 'pill' + (extraClass ? ' ' + extraClass : '');
+  pill.textContent = text;
+  return pill;
 }
 
 // Une action : messages remis à zéro, exécution, puis tout est rechargé (profil courant compris).
 async function runAdminAction(action, successMessage) {
+  closeSheet(); // la fiche d'un compte se ferme : le résultat s'affiche en haut de la vue
   showMessage('admin-info', '');
   showMessage('admin-error', '');
   try {
@@ -104,22 +107,17 @@ function makeRoleSelect(account) {
   return wrap;
 }
 
-// Boutons selon le statut ; jamais de désactivation ni de suppression de son propre compte.
+// Boutons de la fiche selon le statut ; jamais de désactivation ni de suppression de son propre compte.
 function makeAccountActions(account) {
   const isSelf = account.id === currentProfile.id;
   const row = document.createElement('div');
   row.className = 'btn-row';
-  if (account.status === 'en_attente') {
-    row.append(
-      makeActionButton('Valider', () => changeStatus(account, 'valide'), 'btn--accent'),
-      makeActionButton('Refuser', () => changeStatus(account, 'refuse', `Refuser la demande de ${account.firstname} ?`))
-    );
-  } else if (account.status === 'valide') {
-    if (!isSelf) row.append(makeActionButton('Mot de passe provisoire', () => setTemporaryPassword(account)));
-    if (!account.is_treasurer) row.append(makeActionButton('Désigner trésorier', () => makeTreasurer(account)));
+  if (account.status === 'valide') {
+    if (!isSelf) row.append(makeActionButton('Mot de passe provisoire', () => setTemporaryPassword(account), 'btn--admin'));
+    if (!account.is_treasurer) row.append(makeActionButton('Désigner trésorier', () => makeTreasurer(account), 'btn--admin'));
     if (!isSelf) row.append(makeActionButton('Désactiver', () => changeStatus(account, 'desactive', `Désactiver le compte de ${account.firstname} ? Il ne pourra plus se connecter.`)));
   } else {
-    row.append(makeActionButton('Réactiver', () => changeStatus(account, 'valide')));
+    row.append(makeActionButton('Réactiver', () => changeStatus(account, 'valide'), 'btn--admin'));
   }
   if (!isSelf && account.status !== 'valide') {
     row.append(makeActionButton('Supprimer', () => deleteAccount(account), 'btn--danger'));
@@ -127,22 +125,62 @@ function makeAccountActions(account) {
   return row;
 }
 
-function makeAccountCard(account) {
-  const card = document.createElement('article');
-  card.className = 'account-card';
-  const title = document.createElement('h3');
-  title.textContent = account.firstname;
-  title.append(makeBadge(STATUS_LABELS[account.status], 'badge--' + account.status));
-  if (account.status === 'valide') title.append(makeBadge(ROLE_LABELS[account.role]));
-  if (account.is_treasurer) title.append(makeBadge('Trésorier'));
-  if (account.must_change_password) title.append(makeBadge('Mot de passe provisoire'));
+function makeAccountPills(account) {
+  const pills = document.createElement('span');
+  pills.className = 'account-row__pills';
+  pills.append(account.status === 'valide'
+    ? makePill(ROLE_LABELS[account.role])
+    : makePill(STATUS_LABELS[account.status], STATUS_PILL_CLASSES[account.status]));
+  if (account.is_treasurer) pills.append(makePill('Trésorier'));
+  if (account.must_change_password) pills.append(makePill('Mot de passe provisoire', 'pill--soon'));
+  return pills;
+}
+
+// Fiche d'un compte, en feuille : coordonnées, rôle, actions.
+function openAccountSheet(account) {
   const meta = document.createElement('p');
-  meta.className = 'account-card__meta';
+  meta.className = 'account-meta';
   meta.textContent = `${account.email} · inscrit le ${formatDateTime(account.created_at)} · dernière connexion : ${formatDateTime(account.last_sign_in_at)}`;
-  card.append(title, meta);
-  if (account.status === 'valide' && account.id !== currentProfile.id) card.append(makeRoleSelect(account));
-  card.append(makeAccountActions(account));
-  return card;
+  const content = [makeAccountPills(account), meta];
+  if (account.status === 'valide' && account.id !== currentProfile.id) content.push(makeRoleSelect(account));
+  content.push(makeAccountActions(account));
+  openSheet(account.firstname, ...content);
+}
+
+// Une ligne par compte : initiale, prénom, rôle ou statut, › ; en attente : Valider / Refuser directement.
+function makeAccountRow(account) {
+  const row = document.createElement('article');
+  row.className = 'card account-row';
+  const avatar = document.createElement('span');
+  avatar.className = 'avatar';
+  avatar.textContent = account.firstname.charAt(0).toUpperCase();
+  const text = document.createElement('span');
+  text.className = 'account-row__text';
+  const name = document.createElement('span');
+  name.className = 'account-row__name';
+  name.textContent = account.firstname;
+  text.append(name, makeAccountPills(account));
+  if (account.status === 'en_attente') {
+    const summary = document.createElement('div');
+    summary.className = 'account-row__open';
+    summary.append(avatar, text);
+    const buttons = document.createElement('div');
+    buttons.className = 'btn-row account-row__pending';
+    buttons.append(
+      makeActionButton('Valider', () => changeStatus(account, 'valide'), 'btn--accent'),
+      makeActionButton('Refuser', () => changeStatus(account, 'refuse', `Refuser la demande de ${account.firstname} ?`))
+    );
+    row.append(summary, buttons);
+  } else {
+    const open = document.createElement('button');
+    open.type = 'button';
+    open.className = 'account-row__open';
+    open.setAttribute('aria-label', `Fiche de ${account.firstname}`);
+    open.append(avatar, text, '›');
+    open.addEventListener('click', () => openAccountSheet(account));
+    row.append(open);
+  }
+  return row;
 }
 
 function describeAuditEntry(entry, firstnames) {
@@ -162,9 +200,9 @@ async function renderAdmin() {
   const pending = accounts.filter(a => a.status === 'en_attente');
   const others = accounts.filter(a => a.status !== 'en_attente');
 
-  document.getElementById('admin-pending').replaceChildren(...pending.map(makeAccountCard));
+  document.getElementById('admin-pending').replaceChildren(...pending.map(makeAccountRow));
   document.getElementById('admin-pending-empty').hidden = pending.length > 0;
-  document.getElementById('admin-accounts').replaceChildren(...others.map(makeAccountCard));
+  document.getElementById('admin-accounts').replaceChildren(...others.map(makeAccountRow));
 
   const firstnames = Object.fromEntries(accounts.map(a => [a.id, a.firstname]));
   document.getElementById('admin-audit').replaceChildren(...audit.map(entry => {

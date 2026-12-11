@@ -68,6 +68,7 @@ def run(page, email, signup):
         page.reload()
         page.wait_for_selector('#view-home:not([hidden])')
         check('session restaurée après rechargement', True)
+        page.click('#tab-plus')
         page.click('#btn-logout')
         page.wait_for_selector('#view-login:not([hidden])')
         check('déconnexion : retour à la connexion', True)

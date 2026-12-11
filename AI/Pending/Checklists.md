@@ -9,9 +9,10 @@ Docs written: `cahier-des-charges.md` §5.2, 5.2 bis, 5.4, §6, §10, §12, §14
 
 ## Corrections issues de l'audit du 2026-12-11 (côté page, restantes)
 - [ ] `data.js` : `.select()` après chaque update / delete, erreur si 0 ligne (une RLS qui refuse ne lève pas d'erreur). Fichiers séparés `data-checklists.js` et `item-edit.js` (taille) ; invariant « seuls les fichiers `data*` parlent à Supabase ».
-- [ ] `nav.js` chargé après les vues (ou appels paresseux) ; pas deux `const` globales de même nom entre fichiers. Bouton retour du téléphone : `history.pushState` / `popstate` (sans casser `type=recovery` du fragment).
+- [x] `nav.js` : appels paresseux (`init` en flèches), pas deux `const` globales de même nom ; bouton retour du téléphone : `history.pushState` / `popstate` sans changer l'adresse (fragment conservé), testé par `tests/navigation.py` (2026-12-11). Reste à vérifier à la main : lien de récupération réel sur téléphone.
 - [ ] `utils.js` : dates `AAAA-MM-JJ` découpées à la main (jamais `new Date('AAAA-MM-JJ')` ni `toISOString()`), test. Libellés : « Jour J », compte à rebours « Dans 93 jours » (maquette).
-- [ ] Étape 1 : adapter et relancer aussi `tests/inscription.py` (boutons `#btn-logout`, `#nav-account`, `#nav-admin` déplacés dans Plus) et revérifier `recuperation_mdp.py`.
+- [x] Étape 1 : `tests/inscription.py` et `tests/recuperation_mdp.py` adaptés (Plus avant `#btn-logout` / `#nav-account`).
+- [ ] Les relancer (`--connexion`) avec `APE_TEST_*` : pas lancés le 2026-12-11 (variables absentes), `py_compile` seulement.
 - [ ] `sw.js` : seulement `CACHE_VERSION` (la coquille ne met en cache ni CSS ni JS) ; `?v=` incrémenté à chaque poussée intermédiaire.
 - [ ] Page : bouton « Supprimer » d'une tâche visible pour son auteur et le bureau seulement ; `confirm()` avant de supprimer une check-list ; états vides partout ; checklist rechargée à l'ouverture et au retour au premier plan (`visibilitychange`) ; 360 px : grille de la barre du bas selon le nombre d'onglets, titre coupé, badge court, pastille « Je m'en occupe » sous le texte.
 - [ ] `loadLastEdition(type)` : dernier `start_date` (nuls à la fin), avec thèmes, autre que l'événement courant ; Historique : strictement antérieur.
@@ -32,8 +33,10 @@ Docs written: `cahier-des-charges.md` §5.2, 5.2 bis, 5.4, §6, §10, §12, §14
 ## Code
 - [ ] Lire `AI/CodingStyle.md`.
 Ordre conseillé (chaque étape laisse une appli utilisable) :
-- [ ] 1. Socle visuel : `css/variables.css` (palette de `css/CLAUDE.md`, versions sombres à dériver), `css/components.css`, `css/layout.css` (barre du haut, barre du bas), `css/popups.css`, `js/popups.js`, `js/nav.js` (`VIEWS`, retour, onglet actif), `js/plus.js` + `view-plus` ; « Mon compte » et « Comptes » déplacés dans Plus, vue « Comptes » au style de la maquette (fiche en feuille ; mêmes fonctions de `data.js`) ; `tests/comptes.py` adapté et vert.
+- [x] 1. Socle visuel (fait le 2026-12-11, `?v=7`, sauf `tests/comptes.py` non lancé : voir la ligne dessous) : `css/variables.css` (palette de `css/CLAUDE.md`, versions sombres à dériver), `css/components.css`, `css/layout.css` (barre du haut, barre du bas), `css/popups.css`, `js/popups.js`, `js/nav.js` (`VIEWS`, retour, onglet actif), `js/plus.js` + `view-plus` ; « Mon compte » et « Comptes » déplacés dans Plus, vue « Comptes » au style de la maquette (fiche en feuille ; mêmes fonctions de `data.js`) ; `tests/comptes.py` adapté et vert.
+- [ ] 1 bis. Lancer `tests/comptes.py` (comptes de test) : adapté à Plus et à la fiche en feuille, jamais exécuté (variables `APE_TEST_*` absentes).
 - [ ] 2. `js/utils.js` : `addDays`, `dayOffset`, `formatOffset`, `formatShortDate`, `isOverdue`, compte à rebours (« dans 2 jours », « J-93 »).
+  Lire: `js/utils.js` (11 lignes, seulement `escapeHtml` : ajouter les fonctions de date à la suite), `tests/CLAUDE.md` (test de `utils.js` : le faire dans Playwright en évaluant les fonctions dans la page, comme `tests/navigation.py`).
 - [ ] 3. `js/data.js` : fonctions listées dans `js/CLAUDE.md`.
   Lire: `supabase/migrations/0007_checklists.sql` (tables, colonnes accordées, `apply_template`, `save_section_as_template`, `create_event`), `supabase/migrations/0008_modeles_initiaux.sql` (modèles et « Vie de l'asso » déjà en base : la page ne crée jamais « Vie de l'asso »).
 - [ ] 4. `js/events.js`, `js/checklist.js`, `js/history.js`, `js/templates.js` ; vues `view-events`, `view-event`, `view-templates` ; `css/events.css`, `css/checklist.css`.
@@ -54,6 +57,12 @@ Ordre conseillé (chaque étape laisse une appli utilisable) :
 - [ ] Comparaison écran par écran avec la maquette à 390 px (captures Playwright).
 
 ## Notes de session
+- 2026-12-11 (lot 1, socle visuel) : fait `variables.css` (palette + sombre dérivé), `components.css`, `popups.css`, `layout.css`, `admin.css` ; `popups.js`, `plus.js`, `nav.js` (`VIEWS`, onglets construits depuis `TABS` et affichés seulement si `view-xxx` existe : pouce et events apparaîtront seuls quand leurs sections seront dans `index.html`), `describeRole` dans `account.js` ; vue Comptes en lignes + fiche en feuille (`admin.js`) ; `?v=7` et `CACHE_VERSION = 7` ; `tests/navigation.py` (31 vérifications vertes, sans compte). Non fait / à savoir :
+  - maquette non relue (artefact non ouvert) : rendu fidèle aux docs `css/` et `js/`, pas comparé écran par écran (item « Comparaison » plus bas) ;
+  - `showThanks(lignes, onMine?)`, `showBye(lignes, onStay)`, `showBravo(onUndo)` prennent des lignes de texte, pas d'objet ; `.toast` abandonné (aucun usage) ; compteur rouge et pastille de Coup d'pouce : classes CSS prêtes (`.tabbar-btn--pouce`, `.tabbar-btn__count`), le compteur sera posé par `pouce.js` / `home.js` ;
+  - « Modèles de check-lists » n'est pas encore dans le menu de Plus (ajouter avec `templates.js`) ; la carte « Espace admin » compte les comptes en attente via `loadAccounts()` ;
+  - retour de la barre du haut = `showView(parent)` (ajoute une entrée d'historique) ; l'accueil n'est qu'un message provisoire (étape 6) ;
+  - le message d'erreur d'une action de la fiche s'affiche dans la vue (la fiche se ferme).
 - 2026-12-11 (lot 0008) : en base, 8 modèles (`position` 0-7 dans l'ordre de la section « Modèles initiaux ») et 41 étapes, `position` des étapes = ordre par J-x (Boissons : l'arrêté J-21 passe avant « Choisir » J-14), `details` et `description` nuls, `created_by` nul (inséré sans `auth.uid()`). « Vie de l'asso » : `start_date` nul, statut `a_venir`, une ligne `cree` au journal avec `actor_id` / `actor_name` nuls (la page doit afficher un journal sans auteur). `tests/0007_checklists_rls.sql` reste compatible (il accepte une « Vie de l'asso » existante ; ses comptages sont filtrés sur les données [TEST]).
 - 2026-12-10 : écrans de la maquette reportés dans les docs (`js/`, `css/`, `supabase/` CLAUDE.md, Architecture, cahier §5.5, §6, §14 « Découpage »). Choix de l'agent **validés par Félicien le 2026-12-11** (cahier §14) :
   1. Découpage par phase (cahier §14) : la cloche, les rappels et les onglets Présence / Créneaux / Dépenses n'apparaissent qu'à leur phase.
