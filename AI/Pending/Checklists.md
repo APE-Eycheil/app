@@ -5,7 +5,7 @@ Docs written: `cahier-des-charges.md` §5.2, 5.2 bis, 5.4, §6, §10, §12, §14
 
 ## Base / Supabase
 - [x] 0007 écrite, essayée (migration + test dans une transaction annulée : 96 lignes `ok`), appliquée le 2026-12-11 ; advisors : seul `is_bureau` s'ajoute aux « SECURITY DEFINER » attendus. Toutes les corrections de l'audit côté base y sont (droits par colonne, journal sans clé cassée, `on delete`, index, `offset_days`, « Vie de l'asso » unique, uid nul).
-- [ ] `supabase/migrations/0008_modeles_initiaux.sql` : modèles ci-dessous (validés, voir la section) + événement « Vie de l'asso » (type `asso`, sans date).
+- [x] `supabase/migrations/0008_modeles_initiaux.sql` : modèles ci-dessous (validés, voir la section) + événement « Vie de l'asso » (type `asso`, sans date). Essayée (migration + `supabase/tests/0008_modeles_initiaux.sql` dans une transaction annulée : 7 `ok`), appliquée le 2026-12-11, test relancé après application : 7 `ok`.
 
 ## Corrections issues de l'audit du 2026-12-11 (côté page, restantes)
 - [ ] `data.js` : `.select()` après chaque update / delete, erreur si 0 ligne (une RLS qui refuse ne lève pas d'erreur). Fichiers séparés `data-checklists.js` et `item-edit.js` (taille) ; invariant « seuls les fichiers `data*` parlent à Supabase ».
@@ -35,6 +35,7 @@ Ordre conseillé (chaque étape laisse une appli utilisable) :
 - [ ] 1. Socle visuel : `css/variables.css` (palette de `css/CLAUDE.md`, versions sombres à dériver), `css/components.css`, `css/layout.css` (barre du haut, barre du bas), `css/popups.css`, `js/popups.js`, `js/nav.js` (`VIEWS`, retour, onglet actif), `js/plus.js` + `view-plus` ; « Mon compte » et « Comptes » déplacés dans Plus, vue « Comptes » au style de la maquette (fiche en feuille ; mêmes fonctions de `data.js`) ; `tests/comptes.py` adapté et vert.
 - [ ] 2. `js/utils.js` : `addDays`, `dayOffset`, `formatOffset`, `formatShortDate`, `isOverdue`, compte à rebours (« dans 2 jours », « J-93 »).
 - [ ] 3. `js/data.js` : fonctions listées dans `js/CLAUDE.md`.
+  Lire: `supabase/migrations/0007_checklists.sql` (tables, colonnes accordées, `apply_template`, `save_section_as_template`, `create_event`), `supabase/migrations/0008_modeles_initiaux.sql` (modèles et « Vie de l'asso » déjà en base : la page ne crée jamais « Vie de l'asso »).
 - [ ] 4. `js/events.js`, `js/checklist.js`, `js/history.js`, `js/templates.js` ; vues `view-events`, `view-event`, `view-templates` ; `css/events.css`, `css/checklist.css`.
 - [ ] 5. `js/newevent.js` + `view-newevent`.
 - [ ] 6. `js/pouce.js` + `view-pouce`, `css/pouce.css` ; `js/home.js` + `css/home.css`.
@@ -53,6 +54,7 @@ Ordre conseillé (chaque étape laisse une appli utilisable) :
 - [ ] Comparaison écran par écran avec la maquette à 390 px (captures Playwright).
 
 ## Notes de session
+- 2026-12-11 (lot 0008) : en base, 8 modèles (`position` 0-7 dans l'ordre de la section « Modèles initiaux ») et 41 étapes, `position` des étapes = ordre par J-x (Boissons : l'arrêté J-21 passe avant « Choisir » J-14), `details` et `description` nuls, `created_by` nul (inséré sans `auth.uid()`). « Vie de l'asso » : `start_date` nul, statut `a_venir`, une ligne `cree` au journal avec `actor_id` / `actor_name` nuls (la page doit afficher un journal sans auteur). `tests/0007_checklists_rls.sql` reste compatible (il accepte une « Vie de l'asso » existante ; ses comptages sont filtrés sur les données [TEST]).
 - 2026-12-10 : écrans de la maquette reportés dans les docs (`js/`, `css/`, `supabase/` CLAUDE.md, Architecture, cahier §5.5, §6, §14 « Découpage »). Choix de l'agent **validés par Félicien le 2026-12-11** (cahier §14) :
   1. Découpage par phase (cahier §14) : la cloche, les rappels et les onglets Présence / Créneaux / Dépenses n'apparaissent qu'à leur phase.
   2. Les listes (thèmes) sont créées par le bureau, comme dans la maquette ; un membre ajoute seulement des lignes (le cahier §3 disait « créer des listes »).

@@ -17,6 +17,7 @@ Base, droits (RLS) et réglages. **Écrire les RLS avant les écrans** qui lisen
 | `tests/0001_profiles_rls.sql` | Droits de `profiles` / `app_settings` / anon, via les vrais triggers d'inscription, code temporaire, `rollback` final. Résultat attendu : toutes les lignes `ok` |
 | `tests/0004_gestion_comptes_rls.sql` | RPC admin refusées aux non-admins, dernier admin protégé, trésorier unique, journal lisible des seuls admins, compte créé par un admin (ticket, casse, ticket périmé) ; `rollback` final, toutes les lignes `ok` |
 | `tests/0007_checklists_rls.sql` | Droits des checklists par rôle (membre, bureau, admin, en attente, désactivé, refusé, anon), échéances, journal, cascades ; `rollback` final, toutes les lignes `ok` |
+| `tests/0008_modeles_initiaux.sql` | Après 0008 : 8 modèles dans l'ordre, 41 étapes rangées par J-x, « Vie de l'asso » unique et sans date ; `rollback` final, toutes les lignes `ok` |
 
 ## Essayer une migration sans rien laisser
 Avant `apply_migration` : un seul `execute_sql` = `begin;` + migration + test (sans ses `begin` / `rollback` ni son `select` final) + `do $$ begin raise exception E'%', (select string_agg(...) from resultats); end $$;`. L'erreur finale annule tout et son message contient les résultats (un `select` suivi de `rollback` ne renvoie rien par MCP).
