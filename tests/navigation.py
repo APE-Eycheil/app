@@ -47,7 +47,7 @@ def run(page):
     check('accueil : barres visibles', page.locator('#topbar').is_visible() and page.locator('#tabbar').is_visible())
     check('barre du haut : titre et badge du rôle', page.inner_text('#topbar-title') == 'Accueil' and page.inner_text('#topbar-badge') == 'Administrateur · trésorier')
     check('accueil : pas de flèche retour', page.locator('#topbar-back').is_hidden())
-    check('onglets affichés = vues livrées (Accueil, Événements, Plus)', page.locator('.tabbar-btn').all_inner_texts() == ['Accueil', 'Événements', 'Plus'])
+    check('onglets affichés = vues livrées (Accueil, Coup d\'pouce, Événements, Plus)', page.locator('.tabbar-btn').all_inner_texts() == ['Accueil', 'Coup d\'pouce', 'Événements', 'Plus'])
     check('onglet courant : aria-current', page.get_attribute('#tab-home', 'aria-current') == 'page')
 
     page.click('#tab-plus')

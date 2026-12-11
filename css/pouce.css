@@ -1,0 +1,46 @@
+/* ── Coup d'pouce : cartes à prendre, cartes finalisées vertes ───────────── */
+.pouce-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.pouce-card__text {
+  overflow-wrap: anywhere;
+}
+
+.pouce-card__list {
+  color: var(--text-2);
+  font-size: 0.875rem;
+}
+
+.pouce-card .btn-row {
+  width: 100%;
+}
+
+.pouce-card--done {
+  border-color: var(--success);
+  background: var(--success-bg);
+}
+
+.pouce-card__done {
+  color: var(--success-text);
+  font-weight: 700;
+}
+
+.pouce-banner {
+  margin-top: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-sm);
+  background: var(--success-bg);
+  color: var(--success-text);
+  font-weight: 700;
+}
+
+.pouce-detail {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: var(--space-md);
+  overflow-wrap: anywhere;
+}

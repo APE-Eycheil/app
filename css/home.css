@@ -1,0 +1,29 @@
+/* ── Accueil : bouton Coup d'pouce, prochain événement ───────────────────── */
+.home-hello {
+  margin-top: var(--space-md);
+}
+
+.home-pouce {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  margin-top: var(--space-md);
+  padding: var(--space-md);
+  border: none;
+  border-radius: var(--radius);
+  background: var(--orange);
+  color: var(--orange-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.home-pouce strong {
+  font-size: 1.25rem;
+}
+
+.home-next__label {
+  color: var(--text-2);
+  font-size: 0.8125rem;
+}
