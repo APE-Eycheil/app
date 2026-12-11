@@ -21,6 +21,9 @@
   --success-bg: #dff3e6;
   --success-text: #0f6b34;
 
+  --info-bg: #e3f0ff;
+  --info-text: #1f5fa8;
+
   --danger: #a3201f;
   --danger-bg: #ffe7e3;
   --counter: #de4544;
@@ -68,6 +71,9 @@
     --success: #4fd488;
     --success-bg: #1c3a2a;
     --success-text: #7fe0a6;
+
+    --info-bg: #1f2f47;
+    --info-text: #8fc2ff;
 
     --danger: #ff7a78;
     --danger-bg: #3d2020;

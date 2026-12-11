@@ -23,7 +23,7 @@ const VIEWS = {
 // Un onglet n'est affiché que si sa vue existe (les autres arrivent avec leur fonctionnalité).
 const TAB_ICONS = {
   home: 'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
-  pouce: 'M12 21s-7-4.6-9.5-9A5.5 5.5 0 0 1 12 6.5 5.5 5.5 0 0 1 21.5 12C19 16.4 12 21 12 21z',
+  pouce: 'M7 10v10H4V10z M7 10l4-7a2 2 0 0 1 2.6 1.6L13 9h5.4a2 2 0 0 1 2 2.4l-1.3 6.8A2 2 0 0 1 17.1 20H7',
   events: 'M4 6h16v14H4z M4 10h16 M8 3v4 M16 3v4',
   plus: 'M5 12h.01 M12 12h.01 M19 12h.01'
 };

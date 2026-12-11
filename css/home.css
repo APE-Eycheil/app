@@ -1,29 +1,102 @@
 /* ── Accueil : bouton Coup d'pouce, prochain événement ───────────────────── */
-.home-hello {
-  margin-top: var(--space-md);
+.home-hello h2 {
+  margin: 0;
+  font-size: 1.375rem;
+}
+
+.home-hello p {
+  margin: 2px 0 0;
 }
 
 .home-pouce {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 14px;
   width: 100%;
   margin-top: var(--space-md);
   padding: var(--space-md);
   border: none;
   border-radius: var(--radius);
   background: var(--orange);
+  box-shadow: 0 6px 20px rgba(214, 140, 0, 0.30);
   color: var(--orange-text);
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
-.home-pouce strong {
-  font-size: 1.25rem;
+.home-pouce__icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--orange-bg);
+}
+
+.home-pouce__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.home-pouce__text strong {
+  font-size: 1.1875rem;
+  font-weight: 800;
+}
+
+.home-pouce svg {
+  flex: none;
+  fill: none;
+  stroke: var(--orange-text);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Prochain événement : carte pleine couleur d'accent. */
+.home-next {
+  border: none;
+  background: var(--accent);
+  box-shadow: 0 6px 24px rgba(89, 92, 155, 0.18);
+  color: var(--white);
+}
+
+.home-next .progress {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.home-next .progress > span {
+  background: var(--white);
+}
+
+.home-next .event-card__when,
+.home-next .event-card__counts {
+  color: var(--white);
+}
+
+.home-next .pill {
+  background: rgba(255, 255, 255, 0.22);
+  color: var(--white);
 }
 
 .home-next__label {
-  color: var(--text-2);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* « Mes coups de pouce en cours » : titre au-dessus de la carte. */
+.home-mine__head {
+  margin-top: var(--space-lg);
+}
+
+.home-mine__head h2 {
+  margin: 0;
+  font-size: 1.0625rem;
 }

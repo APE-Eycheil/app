@@ -16,11 +16,11 @@ body {
   display: flex;
   flex: none;
   align-items: center;
-  gap: var(--space-sm);
+  gap: 4px;
   height: var(--topbar-height);
-  padding: 0 var(--space-md);
+  padding: 0 var(--space-sm) 0 12px;
   border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--bg);
 }
 
 .topbar__back {
@@ -31,7 +31,7 @@ body {
   border: none;
   border-radius: var(--radius-btn);
   background: transparent;
-  color: var(--link);
+  color: var(--text-1);
   font: inherit;
   font-size: 1.75rem;
   line-height: 1;
@@ -40,6 +40,7 @@ body {
 
 .topbar__title {
   flex: 1;
+  margin: 0;
   min-width: 0;
   overflow: hidden;
   font-size: 1.125rem;
@@ -52,12 +53,12 @@ body {
   flex: none;
   max-width: 45%;
   overflow: hidden;
-  padding: 2px var(--space-sm);
+  padding: 4px 10px;
   border-radius: var(--radius-pill);
   background: var(--accent-bg);
   color: var(--link);
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -66,7 +67,7 @@ body {
 .view {
   max-width: 720px;
   margin: 0 auto;
-  padding: var(--space-lg) var(--space-md);
+  padding: var(--space-md) var(--space-md) var(--space-lg);
 }
 
 /* ── Barre du bas : une colonne par onglet affiché ───────────────────────── */
@@ -113,7 +114,9 @@ body {
 /* Coup d'pouce : pastille orange, compteur rouge des tâches à prendre. */
 .tabbar-btn--pouce svg {
   box-sizing: content-box;
-  padding: 4px;
+  width: 20px;
+  height: 20px;
+  padding: 4px 10px;
   border-radius: var(--radius-pill);
   background: var(--orange);
   color: var(--orange-text);

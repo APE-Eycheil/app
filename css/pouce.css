@@ -6,6 +6,22 @@
   gap: var(--space-sm);
 }
 
+.pouce-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: var(--space-md);
+  padding: 14px var(--space-md);
+  border-radius: var(--radius);
+  background: var(--orange-bg);
+  color: var(--orange-text);
+}
+
+.pouce-intro strong {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
 .pouce-card__text {
   overflow-wrap: anywhere;
 }
@@ -13,6 +29,15 @@
 .pouce-card__list {
   color: var(--text-2);
   font-size: 0.875rem;
+}
+
+.pouce-card .item__claim {
+  min-height: var(--tap-size);
+  padding: 0 18px;
+  background: var(--orange);
+  color: var(--orange-text);
+  font-size: 0.9375rem;
+  font-weight: 800;
 }
 
 .pouce-card .btn-row {

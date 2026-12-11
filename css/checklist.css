@@ -93,6 +93,11 @@
   color: var(--text-2);
 }
 
+.item.item--overdue {
+  background: color-mix(in srgb, var(--danger-bg) 45%, transparent);
+  box-shadow: inset 3px 0 0 var(--counter);
+}
+
 .item--overdue .item__due {
   color: var(--danger);
   font-weight: 700;
@@ -104,13 +109,14 @@
 }
 
 .item__claim {
-  min-height: var(--tap-size);
-  padding: 0 var(--space-md);
+  min-height: 36px;
+  padding: 0 10px;
   border: none;
   border-radius: var(--radius-pill);
-  background: var(--orange);
-  color: var(--orange-text);
+  background: var(--accent-bg);
+  color: var(--link);
   font: inherit;
+  font-size: 0.8125rem;
   font-weight: 700;
   cursor: pointer;
 }

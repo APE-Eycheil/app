@@ -54,7 +54,7 @@ async function takeItem(item) {
 
 function buildTakeCard(item) {
   const card = makeElement('article', 'card pouce-card' + (isOverdue(item) ? ' item--overdue' : ''));
-  if (item.open_to_all) card.append(makeElement('span', 'pill pill--open-all', `Ouvert à tous · ${listParticipants(item)} participant${listParticipants(item) > 1 ? 's' : ''}`));
+  if (item.open_to_all) card.append(makeElement('span', 'pill pill--info', `Ouvert à tous · ${listParticipants(item)} participant${listParticipants(item) > 1 ? 's' : ''}`));
   card.append(makeElement('strong', 'pouce-card__text', item.text), makeElement('span', 'pouce-card__list', item.section_title),
     makeElement('span', 'item__due', formatDue(item)),
     makeButton('Lire le détail ›', 'btn--link', () => openItemDetail(item)),
@@ -64,10 +64,12 @@ function buildTakeCard(item) {
 
 function renderTake(panel) {
   const events = [...new Map(poucePending.map(item => [item.event.id, item.event])).values()]; // ordre d'urgence conservé
-  panel.replaceChildren(...(events.length ? events.flatMap(event => [
+  const intro = makeElement('div', 'pouce-intro');
+  intro.append(makeElement('strong', '', 'Personne ne s\'en occupe encore'), makeElement('span', '', 'Touchez une carte pour lire le détail, puis « Je m\'en occupe ».'));
+  panel.replaceChildren(...(events.length ? [intro, ...events.flatMap(event => [
     makeElement('h2', '', event.title),
     ...poucePending.filter(item => item.event.id === event.id).map(buildTakeCard)
-  ]) : [makeElement('p', 'empty', 'Rien à prendre pour l\'instant : merci !')]));
+  ])] : [makeElement('p', 'empty', 'Rien à prendre pour l\'instant : merci !')]));
 }
 
 // ── Mes coups de pouce ───────────────────────────────────────────────────────

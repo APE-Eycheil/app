@@ -8,29 +8,34 @@
 }
 
 .tabs {
-  display: flex;
-  gap: var(--space-sm);
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 3px;
   margin-top: var(--space-md);
-  overflow-x: auto;
+  padding: 4px;
+  border-radius: var(--radius-btn);
+  background: var(--separator);
 }
 
 .tab {
-  flex: none;
-  min-height: var(--tap-size);
-  padding: 0 var(--space-md);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
+  min-height: 40px;
+  padding: 0 2px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
   color: var(--text-2);
   font: inherit;
-  font-weight: 600;
+  font-size: 0.8125rem;
+  font-weight: 500;
   cursor: pointer;
 }
 
 .tab[aria-selected="true"] {
-  border-color: var(--accent);
-  background: var(--accent-bg);
-  color: var(--link);
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  color: var(--text-1);
+  font-weight: 700;
 }
 
 .pill,
@@ -52,6 +57,11 @@
 .pill--soon {
   background: var(--orange-bg);
   color: var(--text-1);
+}
+
+.pill--info {
+  background: var(--info-bg);
+  color: var(--info-text);
 }
 
 .pill--open-all {
@@ -123,7 +133,7 @@
 }
 
 .progress {
-  height: 8px;
+  height: 6px;
   overflow: hidden;
   border-radius: var(--radius-pill);
   background: var(--separator);
@@ -132,7 +142,8 @@
 .progress > span {
   display: block;
   height: 100%;
-  background: var(--success);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
 }
 
 /* Cible de 44 px autour d'une case de 26 px. */

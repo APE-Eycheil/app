@@ -43,18 +43,25 @@ function renderHome(openItems, events, myItems) {
   const hello = makeElement('div', 'home-hello');
   hello.append(makeElement('h2', '', `Bonjour ${currentProfile.firstname}`), makeElement('p', 'form-note', new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })));
   const pouce = makeButton('', 'home-pouce', () => showView('pouce'));
-  pouce.append(makeElement('strong', '', 'Coup d\'pouce'),
+  const pouceText = makeElement('span', 'home-pouce__text');
+  pouceText.append(makeElement('strong', '', 'Coup d\'pouce'),
     makeElement('span', '', pouceCount ? `${pouceCount} tâche${pouceCount > 1 ? 's' : ''} attendent quelqu'un` : 'Rien n\'attend personne : merci !'));
+  const pouceIcon = makeElement('span', 'home-pouce__icon');
+  pouceIcon.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path d="M7 10v10H4V10z"/><path d="M7 10l4-7a2 2 0 0 1 2.6 1.6L13 9h5.4a2 2 0 0 1 2 2.4l-1.3 6.8A2 2 0 0 1 17.1 20H7"/></svg>'; // constante, pas de donnée
+  const pouceArrow = makeElement('span');
+  pouceArrow.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" stroke-width="2.4" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+  pouce.append(pouceIcon, pouceText, pouceArrow);
   const nextEvent = findNextEvent(events);
   const current = myItems.filter(item => !item.done && !CLOSED_EVENT_STATUSES.includes(item.event.status))
     .sort((a, b) => Number(isOverdue(b)) - Number(isOverdue(a))); // en retard d'abord (tri stable : échéance conservée)
   const list = makeElement('ul', 'item-list');
   list.append(...current.slice(0, MAX_HOME_ITEMS).map(buildHomeItem));
+  const mineHead = makeElement('div', 'home-mine__head');
+  mineHead.append(makeElement('h2', '', 'Mes coups de pouce en cours'), makeElement('p', 'form-note', 'Ce que vous avez pris ou qu\'on vous a confié. Cochez quand c\'est fait.'));
   const mine = makeElement('section', 'card');
-  mine.append(makeElement('h2', '', 'Mes coups de pouce en cours'),
-    ...(current.length ? [list] : [makeElement('p', 'empty', 'Aucun coup de pouce en cours.')]),
+  mine.append(...(current.length ? [list] : [makeElement('p', 'empty', 'Aucun coup de pouce en cours.')]));
+  document.getElementById('home-content').replaceChildren(hello, pouce, ...(nextEvent ? [makeEventCard(nextEvent, 'Prochain événement')] : []), mineHead, mine,
     makeButton('Tous mes coups de pouce, finalisés compris ›', 'btn--link', () => showView('pouce', 'mine')));
-  document.getElementById('home-content').replaceChildren(hello, pouce, ...(nextEvent ? [makeEventCard(nextEvent, 'Prochain événement')] : []), mine);
 }
 
 async function initHome() {
