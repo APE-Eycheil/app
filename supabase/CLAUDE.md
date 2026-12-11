@@ -16,7 +16,10 @@ Base, droits (RLS) et réglages. **Écrire les RLS avant les écrans** qui lisen
 | `functions/admin-comptes/` | Edge Function : ce qui exige la clé `service_role` (créer un compte, mot de passe provisoire, supprimer) |
 | `tests/0001_profiles_rls.sql` | Droits de `profiles` / `app_settings` / anon, via les vrais triggers d'inscription, code temporaire, `rollback` final. Résultat attendu : toutes les lignes `ok` |
 | `tests/0004_gestion_comptes_rls.sql` | RPC admin refusées aux non-admins, dernier admin protégé, trésorier unique, journal lisible des seuls admins, compte créé par un admin (ticket, casse, ticket périmé) ; `rollback` final, toutes les lignes `ok` |
-| `tests/0007_checklists_rls.sql` | Droits des checklists par rôle (membre, bureau, admin, en attente, anon), `rollback` final |
+| `tests/0007_checklists_rls.sql` | Droits des checklists par rôle (membre, bureau, admin, en attente, désactivé, refusé, anon), échéances, journal, cascades ; `rollback` final, toutes les lignes `ok` |
+
+## Essayer une migration sans rien laisser
+Avant `apply_migration` : un seul `execute_sql` = `begin;` + migration + test (sans ses `begin` / `rollback` ni son `select` final) + `do $$ begin raise exception E'%', (select string_agg(...) from resultats); end $$;`. L'erreur finale annule tout et son message contient les résultats (un `select` suivi de `rollback` ne renvoie rien par MCP).
 
 ## Gestion des comptes (cahier §4, §5.12)
 - **Changements de `profiles`** (statut, rôle) : `update` direct depuis la page, autorisé par `profiles_admin_update`. Le reste passe par des RPC `security definer` qui **vérifient elles-mêmes** `is_admin()` (elles contournent les RLS) :
@@ -63,10 +66,14 @@ on conflict (key) do update set value = excluded.value;
 - Seuls les admins modifient rôle, statut, `is_treasurer`. Seul le trésorier (`is_treasurer`) vérifie / pointe les dépenses.
 - Le code d'invitation est vérifié par une fonction SQL, stocké haché dans `app_settings`, jamais dans la page.
 - Checklists : tout compte validé lit, ajoute une ligne, modifie texte / détails / échéance et se retire lui-même ; **se désigner** : seulement sur une ligne libre (ni compte ni `other_people`) ou `open_to_all` (politique INSERT sur `item_assignees`), sinon `is_admin()` ; **cocher / décocher** : la ligne m'est confiée ou n'est à personne (ni compte ni `other_people`), sinon `is_admin()` — garanti par trigger sur `items` (une politique ne distingue pas les colonnes) ; écrire `events`, `sections`, un modèle, `items.open_to_all` : `is_bureau()` (bureau ou admin) ; désigner ou retirer un autre compte, écrire `other_people` (actions « Admin ») : `is_admin()` ; supprimer une ligne : `created_by` ou `is_bureau()`.
-- `item_log` : écrit seulement par trigger, jamais par la page ; `actor_id` (qui a fait le geste) et `profile_id` (pour qui) diffèrent quand un admin agit pour quelqu'un. Actions : `coche`, `decoche`, `pris`, `rendu`, `designe`, `retire`. Lu par tout compte validé (journal de l'événement).
+- `item_log` : écrit seulement par trigger (`write_item_log`, definer), jamais par la page ; `actor_id` (qui a fait le geste) et `profile_id` (pour qui) diffèrent quand un admin agit pour quelqu'un. Actions : `cree` (événement), `coche`, `decoche`, `pris`, `rendu`, `designe`, `retire`. Prénoms et texte copiés (`actor_name`, `profile_name`, `item_text`) : la ligne survit à la tâche (`item_id` → nul) ; elle part avec l'événement. Rien n'est écrit quand la tâche ou le compte disparaît (cascade). Lu par tout compte validé.
+- Colonnes posées par la base, jamais accordées à la page (droits par colonne) : `created_by` (défaut `auth.uid()`), `due_date`, `done_by` / `done_at` (trigger `items_guard`). Une colonne non accordée = « permission denied », sans trigger de plus.
+- Sans `auth.uid()` (migration, import par l'éditeur SQL / MCP) : gardes et contrôles de rôle ne s'appliquent pas ; `done_by` / `done_at` fournis sont gardés, `created_by` reste nul.
 - `create_event(p_event jsonb, p_sections jsonb) returns uuid` (security invoker, une transaction) : crée l'événement, ses thèmes et leurs lignes ; `p_sections` = `[{title, template_id, items:[{text, details, offset_days}]}]`, `due_date = start_date + offset_days`.
 - Échéances : `items.offset_days` est la référence (nul = sans date) ; `items.due_date` est recalculée par trigger (insert / update de `offset_days`, update de `events.start_date`) ; `start_date` nul → `due_date` nul. La page n'écrit jamais `due_date`.
 - `events.type` : `text` + `check` (loto, noel, kermesse, vtc, vente, reunion, asso, autre) ; `asso` = « Vie de l'asso », sans date, un seul (index unique partiel).
+- `events.status` : `a_venir` (défaut), `en_cours`, `termine`, `annule` ; « ouvert » = ni `termine` ni `annule`.
+- `items.other_people` : `text[]` de prénoms (jamais de nom de famille).
 - `items.open_to_all` : plusieurs comptes peuvent se désigner ; la ligne reste proposée à ceux qui n'y sont pas.
 - Les données réelles (événement vitrine de Noël) s'insèrent par l'éditeur SQL / MCP, jamais par un fichier de `migrations/`.
 - Un membre ne lit que ses propres dépenses ; bureau et admins voient toutes les dépenses ; photos (bucket privé) : lecture par le saisissant (`created_by`), le trésorier (`is_treasurer`) et les admins ; personne d'autre.
