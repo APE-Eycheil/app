@@ -24,7 +24,7 @@ templates ─< template_items          (sections.template_id = modèle d'origine
 ```
 - **Tâche = ligne de liste = `items`.** Pas de table de tâches ni de listes à part ; les champs de courses (magasin, quantité, prix, `expense_id`) s'ajoutent à `items` en phase 2.
 - Échéance relative (`offset_days`, J-x) sur `items` comme sur `template_items` ; `items.due_date` en découle (trigger), suit la date de l'événement et reste nulle tant qu'elle n'est pas fixée. J = `events.start_date`.
-- Tâches hors événement : événement permanent « Vie de l'asso » (type `asso`, sans date).
+- Tâches hors événement : événement permanent « Vie de l'asso » (type `asso`, sans date), créé par 0008 et protégé par la base (0009 : ni supprimé, ni daté, ni clos, type fixe).
 - Événement ouvert = statut ni terminé ni annulé : Coup d'pouce et l'accueil ne montrent que ceux-là.
 - Appliquer un modèle / enregistrer un thème comme modèle : fonctions SQL `apply_template`, `save_section_as_template` (security invoker : les RLS s'appliquent, une seule transaction).
 - « Qui » : comptes dans `item_assignees` + `items.other_people` (prénoms sans compte : parents occasionnels, mamans qui cuisinent).

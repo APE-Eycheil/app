@@ -285,6 +285,20 @@ select pg_temp.truth('« Vie de l''asso » : un premier accepté (ou déjà là)
           or public.create_event('{"title":"Vie de l''asso","type":"asso"}', '[]') is not null $q$);
 select pg_temp.refused('bureau : un seul événement « Vie de l''asso »',
   $q$ select public.create_event('{"title":"Vie 2","type":"asso"}', '[]') $q$);
+select pg_temp.refused('bureau : ne transforme pas un événement en « Vie de l''asso »',
+  $q$ update public.events set type = 'asso' where id = '20000000-0000-0000-0000-000000000001' $q$);
+select pg_temp.rows('bureau : ne supprime pas « Vie de l''asso »',
+  $q$ delete from public.events where type = 'asso' $q$, 0);
+select pg_temp.refused('bureau : « Vie de l''asso » garde son type',
+  $q$ update public.events set type = 'autre' where type = 'asso' $q$);
+select pg_temp.refused('bureau : « Vie de l''asso » reste sans date',
+  $q$ update public.events set start_date = '2027-01-01' where type = 'asso' $q$);
+select pg_temp.refused('bureau : « Vie de l''asso » reste sans heure',
+  $q$ update public.events set start_time = '18:00' where type = 'asso' $q$);
+select pg_temp.refused('bureau : « Vie de l''asso » ne se clôt pas',
+  $q$ update public.events set status = 'termine' where type = 'asso' $q$);
+select pg_temp.rows('bureau : modifie la description de « Vie de l''asso »',
+  $q$ update public.events set description = 'Tâches hors événement' where type = 'asso' $q$, 1);
 
 -- ── Admin ────────────────────────────────────────────────────────────────────
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000a1');
@@ -305,6 +319,8 @@ select pg_temp.rows('admin : retire un autre compte',
 select pg_temp.truth('journal : retiré par l''admin',
   $q$ select count(*) = 1 from public.item_log where item_id = '40000000-0000-0000-0000-000000000004' and action = 'retire'
          and actor_id = '00000000-0000-0000-0000-0000000000a1' $q$);
+select pg_temp.rows('admin : ne supprime pas « Vie de l''asso »',
+  $q$ delete from public.events where type = 'asso' $q$, 0);
 
 -- ── Comptes non validés : rien ───────────────────────────────────────────────
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000c1');
