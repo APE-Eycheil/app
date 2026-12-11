@@ -88,7 +88,7 @@ def run(page):
     check('événements : 3 cartes, terminé en dernier', cards.count() == 3 and 'Vieux loto' in cards.nth(2).inner_text())
     check('événements : compte à rebours orange à 5 jours', 'Dans 5 jours' in cards.nth(0).inner_text() and page.locator('.event-card .pill--soon').count() == 1)
     check('événements : 1/4 faites et 2 en retard', '1/4 faites' in cards.nth(0).inner_text() and '2 en retard' in cards.nth(0).inner_text())
-    check('événements : « Nouvel événement » caché tant que la page n\'existe pas', page.locator('#btn-new-event').is_hidden())
+    check('événements : « Nouvel événement » visible pour le bureau', page.locator('#btn-new-event').is_visible())
     check('événements : onglet allumé', page.get_attribute('#tab-events', 'aria-current') == 'page')
 
     # ── Page d'un événement ──

@@ -142,3 +142,30 @@
   gap: var(--space-sm);
   min-height: var(--tap-size);
 }
+
+/* ── Nouvel événement : cases par thème, bandeau collant ─────────────────── */
+.pick-head {
+  display: flex;
+  align-items: center;
+  padding-left: var(--space-sm);
+}
+
+.pick-head__toggle {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+
+.newevent-bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  font-weight: 700;
+}

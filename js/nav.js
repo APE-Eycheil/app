@@ -12,6 +12,7 @@ const VIEWS = {
   home: { title: 'Accueil', tab: 'home' },
   events: { title: 'Événements', tab: 'events', init: () => initEvents() },
   event: { title: 'Événement', parent: 'events', tab: 'events', init: eventId => initEvent(eventId) },
+  newevent: { title: 'Nouvel événement', parent: 'events', tab: 'events', init: () => initNewEvent() },
   templates: { title: 'Modèles de check-lists', parent: 'plus', tab: 'plus', init: () => initTemplates() },
   plus: { title: 'Plus', tab: 'plus', init: () => initPlus() },
   account: { title: 'Mon compte', parent: 'plus', tab: 'plus', init: () => initAccount() },

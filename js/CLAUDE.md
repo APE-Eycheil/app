@@ -1,6 +1,6 @@
 # js/
 
-Scripts classiques chargés par `index.html` (ordre : ui, popups, data, data-checklists, auth, nav, account, admin, events, item-edit, checklist, history, templates, plus, app) (avec `?v=N`). Fonctions globales, pas de modules ES.
+Scripts classiques chargés par `index.html` (ordre : ui, popups, data, data-checklists, auth, nav, account, admin, events, item-edit, checklist, history, templates, newevent, plus, app) (avec `?v=N`). Fonctions globales, pas de modules ES.
 
 | Fichier | Rôle |
 |---|---|
