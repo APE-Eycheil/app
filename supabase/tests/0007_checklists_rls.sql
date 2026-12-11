@@ -260,10 +260,18 @@ select pg_temp.truth('apply_template : étapes copiées, dates calculées',
   $q$ select count(*) = 3 and count(*) filter (where text = 'Commander' and due_date = '2027-03-11') = 1
       from public.items where section_id = (select id from ids where name = 'applied') $q$);
 select pg_temp.rows('bureau : enregistre une check-list comme modèle',
-  $q$ insert into ids select 'tpl', public.save_section_as_template('30000000-0000-0000-0000-000000000001', 'Nourriture') $q$, 1);
+  $q$ insert into ids select 'tpl', public.save_section_as_template('30000000-0000-0000-0000-000000000001', '[TEST] Nourriture') $q$, 1);
 select pg_temp.truth('save_section_as_template : étapes sans personnes ni cases, J-x gardé',
   $q$ select count(*) = 8 and count(*) filter (where text = 'libre 1' and offset_days = -13) = 1
       from public.template_items where template_id = (select id from ids where name = 'tpl') $q$);
+select pg_temp.refused('bureau : modèle au titre déjà pris refusé (casse, espaces)',
+  $q$ select public.save_section_as_template('30000000-0000-0000-0000-000000000001', '  [test] NOURRITURE ') $q$);
+select pg_temp.truth('titre déjà pris : message clair (0010)',
+  $q$ select detail = 'Un modèle porte déjà ce titre.' from resultats where test = 'bureau : modèle au titre déjà pris refusé (casse, espaces)' $q$);
+select pg_temp.refused('bureau : n''insère pas un modèle au titre déjà pris',
+  $q$ insert into public.templates (title) values ('[test] boissons') $q$);
+select pg_temp.refused('bureau : ne renomme pas un modèle en un titre déjà pris',
+  $q$ update public.templates set title = '[TEST] Nourriture ' where id = '50000000-0000-0000-0000-000000000001' $q$);
 select pg_temp.rows('bureau : ouvre une tâche à tous',
   $q$ update public.items set open_to_all = true where id = '40000000-0000-0000-0000-000000000003' $q$, 1);
 select pg_temp.refused('bureau : ne désigne pas un autre compte',
@@ -295,6 +303,8 @@ select pg_temp.refused('bureau : « Vie de l''asso » reste sans date',
   $q$ update public.events set start_date = '2027-01-01' where type = 'asso' $q$);
 select pg_temp.refused('bureau : « Vie de l''asso » reste sans heure',
   $q$ update public.events set start_time = '18:00' where type = 'asso' $q$);
+select pg_temp.refused('bureau : « Vie de l''asso » reste sans date de fin',
+  $q$ update public.events set end_date = '2027-01-02' where type = 'asso' $q$);
 select pg_temp.refused('bureau : « Vie de l''asso » ne se clôt pas',
   $q$ update public.events set status = 'termine' where type = 'asso' $q$);
 select pg_temp.rows('bureau : modifie la description de « Vie de l''asso »',
@@ -352,6 +362,11 @@ select pg_temp.truth('événement supprimé : check-lists, tâches, journal part
            + (select count(*) from public.item_log where event_id = '20000000-0000-0000-0000-000000000001') = 0 $q$);
 
 reset role;
+-- Sans auth.uid() (import par l'éditeur SQL / MCP) : la garde de « Vie de l'asso » tient quand même.
+select set_config('request.jwt.claims', '', true);
+select pg_temp.truth('sans auth.uid() : contexte vérifié', $q$ select auth.uid() is null $q$);
+select pg_temp.refused('sans auth.uid() : « Vie de l''asso » reste sans date',
+  $q$ update public.events set start_date = '2027-01-01' where type = 'asso' $q$);
 insert into public.item_assignees (item_id, profile_id)
 select i.id, '00000000-0000-0000-0000-0000000000b2' from public.items i
 join public.sections s on s.id = i.section_id where s.event_id = (select id from ids where name = 'ev') limit 1;

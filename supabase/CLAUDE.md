@@ -14,10 +14,11 @@ Base, droits (RLS) et réglages. **Écrire les RLS avant les écrans** qui lisen
 | `0007_checklists` | `is_bureau()`, tables `events`, `sections`, `items`, `item_assignees`, `item_log` (rempli par trigger), `templates`, `template_items` ; fonctions `apply_template`, `save_section_as_template`, `create_event` ; GRANT + RLS |
 | `0008_modeles_initiaux` | Modèles génériques tirés de la fête de Noël 2026 (aucune donnée personnelle) ; événement permanent « Vie de l'asso » |
 | `0009_vie_asso_protegee` | « Vie de l'asso » : suppression refusée (`events_delete`), trigger `events_guard_asso` (type, dates, heure, statut figés) |
+| `0010_modeles_titre_unique` | Index unique `templates_title_unique` sur `lower(btrim(title))` ; `save_section_as_template` lève « Un modèle porte déjà ce titre. » (code 23505) |
 | `functions/admin-comptes/` | Edge Function : ce qui exige la clé `service_role` (créer un compte, mot de passe provisoire, supprimer) |
 | `tests/0001_profiles_rls.sql` | Droits de `profiles` / `app_settings` / anon, via les vrais triggers d'inscription, code temporaire, `rollback` final. Résultat attendu : toutes les lignes `ok` |
 | `tests/0004_gestion_comptes_rls.sql` | RPC admin refusées aux non-admins, dernier admin protégé, trésorier unique, journal lisible des seuls admins, compte créé par un admin (ticket, casse, ticket périmé) ; `rollback` final, toutes les lignes `ok` |
-| `tests/0007_checklists_rls.sql` | Droits des checklists par rôle (membre, bureau, admin, en attente, désactivé, refusé, anon), échéances, journal, cascades, « Vie de l'asso » protégée (0009) ; `rollback` final, toutes les lignes `ok` (102) |
+| `tests/0007_checklists_rls.sql` | Droits des checklists par rôle (membre, bureau, admin, en attente, désactivé, refusé, anon), échéances, journal, cascades, « Vie de l'asso » protégée (0009, aussi sans `auth.uid()`), titre de modèle unique (0010) ; `rollback` final, toutes les lignes `ok` (109) |
 | `tests/0008_modeles_initiaux.sql` | Modèles de 0008 (`created_by` nul) : 8 dans l'ordre, 41 étapes rangées par J-x — vrai tant qu'ils n'ont pas été modifiés dans l'appli ; « Vie de l'asso » unique, sans date, à venir (toujours vrai) ; `rollback` final, toutes les lignes `ok` (7) |
 
 ## Essayer une migration sans rien laisser
@@ -75,6 +76,7 @@ on conflict (key) do update set value = excluded.value;
 - Échéances : `items.offset_days` est la référence (nul = sans date) ; `items.due_date` est recalculée par trigger (insert / update de `offset_days`, update de `events.start_date`) ; `start_date` nul → `due_date` nul. La page n'écrit jamais `due_date`.
 - `events.type` : `text` + `check` (loto, noel, kermesse, vtc, vente, reunion, asso, autre) ; `asso` = « Vie de l'asso », sans date, un seul (index unique partiel) ; la page ne le crée ni ne le supprime ; titre, lieu, description modifiables par le bureau, le reste figé par `events_guard_asso` (actif même sans `auth.uid()`).
 - `events.status` : `a_venir` (défaut), `en_cours`, `termine`, `annule` ; « ouvert » = ni `termine` ni `annule`.
+- `templates.title` : unique, casse et espaces de bord ignorés (création, enregistrement d'une check-list, renommage) ; doublon = erreur 23505.
 - `items.other_people` : `text[]` de prénoms (jamais de nom de famille).
 - `items.open_to_all` : plusieurs comptes peuvent se désigner ; la ligne reste proposée à ceux qui n'y sont pas.
 - Les données réelles (événement vitrine de Noël) s'insèrent par l'éditeur SQL / MCP, jamais par un fichier de `migrations/`.
