@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════════════════════
 // HISTORIQUE — onglet d'un événement : leçons de cette édition, leçons de la dernière, journal.
-// « Vie de l'asso » n'a pas de leçons (0009 refuse la colonne) : journal seulement.
+// « Vie de l'asso » : choix d'écran, pas de leçons (journal seulement).
 // ═══════════════════════════════════════════════════════════════════════════════
 function buildLessonsCard(event) {
   const card = makeElement('section', 'card');

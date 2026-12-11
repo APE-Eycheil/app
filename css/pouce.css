@@ -2,8 +2,22 @@
 .pouce-card {
   display: flex;
   flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+}
+
+.pouce-card__body {
+  display: flex;
+  flex-direction: column;
   align-items: flex-start;
   gap: var(--space-sm);
+  min-width: 0;
+  padding: var(--space-md);
+}
+
+.pouce-card__foot {
+  padding: 12px var(--space-md);
+  border-top: 1px solid var(--separator);
 }
 
 .pouce-intro {
@@ -40,13 +54,29 @@
   font-weight: 800;
 }
 
-.pouce-card .btn-row {
-  width: 100%;
+.pouce-card > .btn-row {
+  padding: 0 var(--space-md) var(--space-md);
 }
 
 .pouce-card--done {
-  border-color: var(--success);
-  background: var(--success-bg);
+  flex-direction: row;
+  align-items: center;
+  border-color: var(--done-line);
+  background: var(--done-card);
+}
+
+.pouce-card__tick {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-left: var(--space-md);
+  border-radius: var(--radius-pill);
+  background: var(--success);
+  color: var(--white);
+  font-weight: 700;
 }
 
 .pouce-card__done {
@@ -55,12 +85,29 @@
 }
 
 .pouce-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
   margin-top: var(--space-md);
-  padding: var(--space-sm) var(--space-md);
-  border-radius: var(--radius-sm);
+  padding: var(--space-md);
+  border-radius: var(--radius);
   background: var(--success-bg);
   color: var(--success-text);
   font-weight: 700;
+}
+
+.pouce-banner__count {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--success-text);
+  font-size: 1.5rem;
+  font-weight: 800;
 }
 
 .pouce-detail {

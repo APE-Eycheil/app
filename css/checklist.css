@@ -26,11 +26,24 @@
 }
 
 .section-card__count {
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-pill);
+  background: var(--separator);
   color: var(--text-2);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
 }
 
+/* Chevron dans un rond */
 .section-card__arrow {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background: var(--separator);
   color: var(--text-2);
 }
 
@@ -61,7 +74,7 @@
 
 .item__main {
   display: flex;
-  flex: 1;
+  flex: 1 1 100px;
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
@@ -88,9 +101,20 @@
   font-size: 0.8125rem;
 }
 
-.item__due,
-.item__nobody {
+.item__due {
   color: var(--text-2);
+}
+
+/* « à désigner » : pastille orange pointillée */
+.pill--tbd {
+  border: 1px dashed var(--orange);
+  background: var(--orange-bg);
+  color: var(--orange-text);
+}
+
+.chip--me {
+  background: var(--accent-bg);
+  color: var(--link);
 }
 
 .item.item--overdue {
@@ -109,6 +133,7 @@
 }
 
 .item__claim {
+  align-self: center;
   min-height: 36px;
   padding: 0 10px;
   border: none;

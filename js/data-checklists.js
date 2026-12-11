@@ -60,7 +60,7 @@ async function loadEvents() {
   });
 }
 
-// Modification seulement (création : createEvent). « Vie de l'asso » : titre, lieu, description (0009).
+// Modification seulement (création : createEvent). « Vie de l'asso » : nom et lieu (0009).
 async function saveEvent(event) {
   return (await expectRows(db.from('events').update(pickFields(event, EVENT_FIELDS)).eq('id', event.id)))[0];
 }

@@ -228,11 +228,13 @@ function buildItem(item, section) {
   text.addEventListener('click', () => { openItemId = isOpen ? null : item.id; refreshSection(section); });
   const meta = makeElement('div', 'item__meta');
   const owners = listOwners(item);
-  meta.append(...(owners.length ? owners.map(name => makeElement('span', 'chip', name)) : [makeElement('span', 'item__nobody', 'à désigner')]));
+  const myName = currentProfile.firstname;
+  meta.append(...(owners.length ? owners.map(name => makeElement('span', 'chip' + (name === myName && item.assignees.some(isMe) ? ' chip--me' : ''), name)) : [makeElement('span', 'pill pill--tbd', 'à désigner')]));
+  if (item.open_to_all) meta.append(makeElement('span', 'pill pill--info', 'ouvert à tous'));
   if (item.offset_days !== null) meta.append(makeElement('span', 'item__due', formatDue(item)));
   main.append(text, meta);
-  if (canClaimItem(item)) main.append(makeButton('Je m\'en occupe', 'item__claim', () => claimForMe(item, section)));
   li.append(box, main);
+  if (canClaimItem(item)) li.append(makeButton('Je m\'en occupe', 'item__claim', () => claimForMe(item, section)));
   if (isOpen) li.append(buildItemEditor(item, section));
   return li;
 }

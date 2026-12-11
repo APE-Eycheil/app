@@ -1,6 +1,7 @@
 /* ── Événements : cartes, en-tête et chiffres d'un événement ─────────────── */
 .event-card {
   display: block;
+  box-shadow: var(--shadow);
   width: 100%;
   font: inherit;
   text-align: left;
@@ -40,10 +41,10 @@
 
 .event-header {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-sm);
+  margin-top: var(--space-md);
 }
 
 .event-header__line {
@@ -65,7 +66,7 @@
 
 .stats {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-sm);
   margin-top: var(--space-md);
 }

@@ -21,6 +21,13 @@
   --success-bg: #dff3e6;
   --success-text: #0f6b34;
 
+  --box-border: #a99f8f; /* case à cocher */
+  --dashed: #b9ae9c; /* bouton pointillé */
+  --orange-track: #f6e2b8; /* piste des onglets de Coup d'pouce */
+  --brown: #7a4a00; /* onglet actif de Coup d'pouce */
+  --done-card: #e3f6ea;
+  --done-line: #7fcf9c;
+
   --info-bg: #e3f0ff;
   --info-text: #1f5fa8;
 
@@ -71,6 +78,12 @@
     --success: #4fd488;
     --success-bg: #1c3a2a;
     --success-text: #7fe0a6;
+
+    --box-border: #7b7f96;
+    --dashed: #5a5e74;
+    --orange-track: #3d3020;
+    --done-card: #1c3a2a;
+    --done-line: #2f7a52;
 
     --info-bg: #1f2f47;
     --info-text: #8fc2ff;

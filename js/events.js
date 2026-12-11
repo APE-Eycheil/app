@@ -70,20 +70,22 @@ function renderEventStats() {
   const items = currentEvent.sections.flatMap(section => section.items);
   const stats = document.getElementById('event-stats');
   stats.replaceChildren();
-  [['À faire', items.filter(item => !item.done).length], ['En retard', items.filter(isOverdue).length]].forEach(([label, value]) => {
-    const stat = makeElement('div', 'stat');
-    stat.append(makeElement('span', 'stat__value', String(value)), makeElement('span', 'stat__label', label));
-    stats.append(stat);
-  });
+  const lateCount = items.filter(isOverdue).length;
+  const stat = makeElement('div', 'stat');
+  stat.append(makeElement('span', 'stat__value', String(items.filter(item => !item.done).length)), makeElement('span', 'stat__label', 'tâches à faire'),
+    makeElement('span', 'stat__late' + (lateCount ? ' stat__late--on' : ''), lateCount ? `dont ${lateCount} en retard` : 'aucune en retard'));
+  stats.append(stat);
 }
 
 function renderEventHeader() {
   const header = document.getElementById('event-header');
   header.replaceChildren();
   const line = makeElement('div', 'event-header__line');
-  line.append(makeElement('span', 'event-header__when', describeEventWhen(currentEvent)), ...[makeEventPill(currentEvent)].filter(Boolean));
+  const pill = makeEventPill(currentEvent);
+  pill?.classList.remove('pill--soon'); // bleu dans l'en-tête (l'orange est pour les cartes)
+  line.append(makeElement('span', 'event-header__when', describeEventWhen(currentEvent)), ...[pill].filter(Boolean));
   header.append(line);
-  if (isBureau()) header.append(makeButton('Modifier', 'event-header__edit', openEventSheet));
+  if (isBureau()) header.append(makeButton('✎ Modifier l\'événement', 'btn--pill event-header__edit', openEventSheet));
   document.getElementById('topbar-title').textContent = currentEvent.title;
 }
 

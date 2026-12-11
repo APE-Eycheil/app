@@ -6,9 +6,9 @@ Chargé dans l'ordre par `index.html` (avec `?v=N`). Mobile d'abord.
 |---|---|
 | `reset.css` | Reset global, `[hidden]` toujours respecté |
 | `variables.css` | Tokens (couleurs, espacements, rayons, hauteurs des barres, taille tactile) + thème sombre automatique (dérivé de la palette ci-dessous) |
-| `base.css` | Typographie, focus, composants réutilisables (`h2`, `.btn`, `.btn--primary`, `.btn--accent` (bouton plein dans une rangée), `.btn--danger`, `.btn--link`, `.form-input`, `.form-error`, `.form-info`, `.form-note`) |
+| `base.css` | Typographie, focus, composants réutilisables (`h2`, `.btn`, `.btn--primary`, `.btn--accent` (bouton plein dans une rangée), `.btn--pill` (petit bouton arrondi), `.btn--danger`, `.btn--link`, `.form-input`, `.form-error`, `.form-info`, `.form-note`) |
 | `layout.css` | Cadre (`body` en colonne : barre du haut, `#views` qui défile, barre du bas), barre du haut (56 px : retour, titre, badge du rôle), barre du bas (`.tabbar`, 68 px, une colonne par onglet affiché, `.tabbar-btn`, pastille orange et compteur de Coup d'pouce), `.view` (défilement entre les deux barres) |
-| `components.css` | Composants de la maquette partagés par les vues : `.card`, `.tabs` / `.tab` (contrôle segmenté, colonnes égales), `.pill` (+ `--late`, `--soon`, `--info`, `--open-all`), `.chip` (prénom), `.avatar` (initiale), `.badge-admin` et `.btn--admin` (violet, éclair), `.btn--dashed` (bouton pointillé « Ajouter… »), `.stat` (carte chiffre), `.progress`, `.checkbox` (26 px dans une cible de 44 px, états coché / partiel / interdit), `.empty` (message de liste vide) |
+| `components.css` | Composants de la maquette partagés par les vues : `.card`, `.tabs` / `.tab` (contrôle segmenté, colonnes égales), `.pill` (+ `--late`, `--soon`, `--info`, `--open-all`), `.chip` (prénom), `.avatar` (initiale), `.badge-admin` et `.btn--admin` (violet, éclair), `.btn--dashed` (bouton pointillé « Ajouter… »), `.tabs--orange` (Coup d'pouce), `.pill--tbd` (« à désigner »), `.stat` (carte chiffre, alignée à gauche, `.stat__late`), `.progress`, `.checkbox` (26 px dans une cible de 44 px, états coché / partiel / interdit), `.empty` (message de liste vide) |
 | `popups.css` | Couche `.popup-layer` (`--sheet` / `--center`), feuille du bas (`.sheet`), Merci / Au revoir (`.popup`), Bravo (`.bravo`) ; `@keyframes pop`, `burst`, `rise`, `wave` |
 | `home.css` | Accueil : bouton Coup d'pouce (icône, flèche), carte du prochain événement (pleine couleur d'accent), titre de « Mes coups de pouce en cours » |
 | `pouce.css` | Vue Coup d'pouce : bandeaux, cartes à prendre, cartes finalisées vertes |
@@ -29,6 +29,9 @@ Valeurs claires de référence ; chaque token a sa version sombre dans `variable
 | Info (« Ouvert à tous ») : fond · texte | `#e3f0ff` · `#1f5fa8` |
 | Danger / retard · doux · compteur rouge | `#a3201f` · `#ffe7e3` · `#de4544` |
 | Admin (violet) · doux · bordure | `#5a2fc2` · `#f5f0ff` · `#c9b6f5` |
+| Bordure de case (`--box-border`) · pointillé (`--dashed`) | `#a99f8f` · `#b9ae9c` |
+| Coup d'pouce : piste des onglets (`--orange-track`) · onglet actif (`--brown`) | `#f6e2b8` · `#7a4a00` |
+| Carte finalisée : fond (`--done-card`) · bordure (`--done-line`) | `#e3f6ea` · `#7fcf9c` |
 | Bandeau « Agir pour » | `#b3261e` |
 
 Rayons : cartes 15 px, boutons 12 px, champs 10 px, pilules 999 px. Cible tactile 44 px ; champs en 16 px (pas de zoom sur iPhone).

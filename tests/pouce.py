@@ -105,7 +105,7 @@ def run(page):
 
     # ── Mes coups de pouce ──
     panel = page.inner_text('#pouce-panel')
-    check('mine : bandeau 1 finalisé, « Fait le »', '1 coup de pouce finalisé' in panel and 'Fait le' in panel)
+    check('mine : bandeau 1 finalisé, « Fait le »', page.locator('.pouce-banner__count').inner_text() == '1' and 'coup de pouce finalisé' in panel and 'Fait le' in panel)
     check('mine : en cours = Affiches, Caisse, Commander (pas l\'événement terminé)', page.locator('.pouce-card:not(.pouce-card--done)').count() == 3 and 'Ancienne' not in panel)
     page.locator('.pouce-card', has_text='Caisse').get_by_role('button', name='C\'est fait').click()
     page.wait_for_selector('#bravo')

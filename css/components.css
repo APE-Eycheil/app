@@ -38,6 +38,15 @@
   font-weight: 700;
 }
 
+.tabs--orange {
+  background: var(--orange-track);
+}
+
+.tabs--orange .tab[aria-selected="true"] {
+  background: var(--brown);
+  color: var(--white);
+}
+
 .pill,
 .chip {
   display: inline-block;
@@ -108,6 +117,7 @@
 .btn--dashed {
   width: 100%;
   margin-top: var(--space-md);
+  border-color: var(--dashed);
   border-style: dashed;
   background: transparent;
   color: var(--link);
@@ -118,7 +128,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
-  text-align: center;
+  text-align: left;
 }
 
 .stat__value {
@@ -128,8 +138,20 @@
 }
 
 .stat__label {
+  display: block;
   color: var(--text-2);
   font-size: 0.75rem;
+}
+
+.stat__late {
+  display: block;
+  color: var(--text-2);
+  font-size: 0.75rem;
+}
+
+.stat__late--on {
+  color: var(--danger);
+  font-weight: 700;
 }
 
 .progress {
@@ -165,8 +187,8 @@
   justify-content: center;
   width: 26px;
   height: 26px;
-  border: 2px solid var(--border);
-  border-radius: 8px;
+  border: 2px solid var(--box-border);
+  border-radius: 7px;
   background: var(--surface);
   color: var(--white);
   font-weight: 700;
@@ -184,6 +206,10 @@
   background: var(--accent-bg);
   color: var(--accent);
   content: '–';
+}
+
+.checkbox[aria-disabled="true"]::before {
+  border-style: dashed;
 }
 
 .checkbox:disabled {

@@ -54,11 +54,14 @@ async function takeItem(item) {
 
 function buildTakeCard(item) {
   const card = makeElement('article', 'card pouce-card' + (isOverdue(item) ? ' item--overdue' : ''));
-  if (item.open_to_all) card.append(makeElement('span', 'pill pill--info', `Ouvert à tous · ${listParticipants(item)} participant${listParticipants(item) > 1 ? 's' : ''}`));
-  card.append(makeElement('strong', 'pouce-card__text', item.text), makeElement('span', 'pouce-card__list', item.section_title),
+  const body = makeElement('div', 'pouce-card__body');
+  if (item.open_to_all) body.append(makeElement('span', 'pill pill--info', `Ouvert à tous · ${listParticipants(item)} participant${listParticipants(item) > 1 ? 's' : ''}`));
+  body.append(makeElement('strong', 'pouce-card__text', item.text), makeElement('span', 'pouce-card__list', item.section_title),
     makeElement('span', 'item__due', formatDue(item)),
-    makeButton('Lire le détail ›', 'btn--link', () => openItemDetail(item)),
-    makeButton(item.open_to_all ? 'Je participe aussi' : 'Je m\'en occupe', 'item__claim', () => takeItem(item)));
+    makeButton('Lire le détail ›', 'btn--link', () => openItemDetail(item)));
+  const foot = makeElement('div', 'pouce-card__foot');
+  foot.append(makeButton(item.open_to_all ? 'Je participe aussi' : 'Je m\'en occupe', 'item__claim', () => takeItem(item)));
+  card.append(body, foot);
   return card;
 }
 
@@ -123,9 +126,14 @@ async function retakeItem(item) {
 
 function buildMineCard(item) {
   const card = makeElement('article', 'card pouce-card' + (item.done ? ' pouce-card--done' : '') + (isOverdue(item) ? ' item--overdue' : ''));
-  card.append(makeElement('strong', 'pouce-card__text', item.text), makeElement('span', 'pouce-card__list', describeItemWhen(item)));
+  const text = makeElement('div', 'pouce-card__body');
+  text.append(makeElement('strong', 'pouce-card__text', item.text), makeElement('span', 'pouce-card__list', describeItemWhen(item)));
+  card.append(text);
   if (item.done) {
-    card.append(makeElement('span', 'pouce-card__done', item.done_at ? 'Fait le ' + new Date(item.done_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : 'Fait'));
+    const tick = makeElement('span', 'pouce-card__tick', '✓');
+    tick.setAttribute('aria-hidden', 'true');
+    card.prepend(tick);
+    text.append(makeElement('span', 'pouce-card__done', item.done_at ? 'Fait le ' + new Date(item.done_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : 'Fait'));
   } else {
     const row = makeElement('div', 'btn-row');
     row.append(makeButton('C\'est fait', 'btn--accent', () => finishItem(item)), makeButton('Me retirer', '', () => dropItem(item)));
@@ -137,7 +145,9 @@ function buildMineCard(item) {
 function renderMine(panel) {
   const current = pouceMine.filter(item => !item.done && isOpenEvent(item));
   const finished = pouceMine.filter(item => item.done);
-  const banner = makeElement('p', 'pouce-banner', finished.length ? `${finished.length} coup${finished.length > 1 ? 's' : ''} de pouce finalisé${finished.length > 1 ? 's' : ''}, bravo !` : 'Pas encore de coup de pouce finalisé.');
+  const banner = makeElement('div', 'pouce-banner');
+  banner.append(makeElement('span', 'pouce-banner__count', String(finished.length)),
+    makeElement('span', '', finished.length ? `coup${finished.length > 1 ? 's' : ''} de pouce finalisé${finished.length > 1 ? 's' : ''}, bravo !` : 'Pas encore de coup de pouce finalisé.'));
   panel.replaceChildren(banner, makeElement('h2', '', 'En cours'),
     ...(current.length ? current.map(buildMineCard) : [makeElement('p', 'empty', 'Rien en cours.')]),
     makeElement('h2', '', 'Finalisés'),
