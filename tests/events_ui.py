@@ -205,7 +205,15 @@ def run(page):
 
     # Gestes de check-list
     page.get_by_role('button', name='Enregistrer cette check-list comme modèle').first.click()
-    check('modèle : titre gardé, message', calls(page, 'saveSectionAsTemplate')[0][1:] == ['s1', 'Boissons'] and 'enregistré' in page.inner_text('#event-info'))
+    check('modèle : titre demandé, pré-rempli', page.locator('.section-card__actions input').first.input_value() == 'Boissons' and len(calls(page, 'saveSectionAsTemplate')) == 0)
+    page.locator('.section-card__actions input').first.fill(' boissons ')
+    page.get_by_role('button', name='Enregistrer', exact=True).click()
+    page.wait_for_selector('.section-card__actions .form-error:not(:empty)')
+    check('modèle : titre déjà pris refusé (casse ignorée), rien enregistré', 'existe déjà' in page.inner_text('.section-card__actions .form-error') and len(calls(page, 'saveSectionAsTemplate')) == 0)
+    page.locator('.section-card__actions input').first.fill('Boissons du soir')
+    page.get_by_role('button', name='Enregistrer', exact=True).click()
+    page.wait_for_function("calls.some(c => c[0] === 'saveSectionAsTemplate')")
+    check('modèle : nouveau titre enregistré, message', calls(page, 'saveSectionAsTemplate')[0][1:] == ['s1', 'Boissons du soir'] and 'enregistré' in page.inner_text('#event-info'))
     page.locator('.section-card__head').nth(1).click()  # dépliée de nouveau
     page.get_by_role('button', name='Supprimer cette check-list').nth(1).click()
     check('suppression de check-list : confirmation avant', len(calls(page, 'deleteSection')) == 0 and 'ses 0 tâches' in page.inner_text('.confirm-action >> nth=1'))

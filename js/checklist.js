@@ -80,22 +80,43 @@ async function removeSection(section) {
   }
 }
 
-async function saveAsTemplate(section) {
-  showMessage('event-info', '');
-  showMessage('event-error', '');
-  try {
-    await saveSectionAsTemplate(section.id, section.title); // le titre de la check-list est gardé
-    showMessage('event-info', `Modèle « ${section.title} » enregistré.`);
-  } catch (e) {
-    reportSectionError(e);
-  }
+// Champ en place pré-rempli du titre de la check-list ; un modèle de même titre (casse ignorée) refuse l'enregistrement :
+// ni doublon, ni remplacement, ni fusion. Le message reste dans le formulaire pour changer le titre.
+function buildTemplateForm(section, actions) {
+  const form = makeElement('form', 'item-add');
+  const input = Object.assign(document.createElement('input'), { type: 'text', className: 'form-input', value: section.title, maxLength: 120, required: true });
+  input.setAttribute('aria-label', 'Titre du modèle');
+  const error = makeElement('p', 'form-error');
+  error.setAttribute('role', 'alert');
+  form.append(input, makeButton('Enregistrer', 'btn--accent', () => form.requestSubmit()), makeButton('Annuler', '', () => refreshSection(section)), error);
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const title = input.value.trim();
+    error.textContent = '';
+    showMessage('event-error', '');
+    try {
+      const taken = (await loadTemplates()).some(template => template.title.trim().toLowerCase() === title.toLowerCase());
+      if (taken) {
+        error.textContent = `Un modèle « ${title} » existe déjà : choisis un autre titre.`;
+        input.focus();
+      } else {
+        await saveSectionAsTemplate(section.id, title);
+        refreshSection(section);
+        showMessage('event-info', `Modèle « ${title} » enregistré.`);
+      }
+    } catch (e) {
+      error.textContent = e.message;
+    }
+  });
+  actions.replaceChildren(form);
+  input.select();
 }
 
 function buildSectionActions(section) {
   const actions = makeElement('div', 'section-card__actions');
   actions.append(
     makeButton('Renommer', 'btn--link', () => buildRenameForm(section, actions)),
-    makeButton('Enregistrer cette check-list comme modèle', 'btn--link', () => saveAsTemplate(section)),
+    makeButton('Enregistrer cette check-list comme modèle', 'btn--link', () => buildTemplateForm(section, actions)),
     makeConfirmedAction('Supprimer cette check-list', `Supprimer « ${section.title} » et ses ${section.items.length} tâches ? C'est définitif.`, 'Oui, supprimer', () => removeSection(section))
   );
   return actions;
