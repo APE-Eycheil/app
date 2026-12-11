@@ -18,15 +18,20 @@ const SIGNUP_ERROR_MESSAGES = {
   email_address_invalid: 'Adresse e-mail invalide.'
 };
 
-// Ouvre l'accueil si le compte est validé ; sinon déconnecte et renvoie le message à afficher.
+// Compte validé : accueil, ou choix d'un mot de passe s'il est provisoire (posé par un admin).
+// Sinon : tentative journalisée pour les admins, déconnexion, message à afficher renvoyé.
 async function enterWith(profile) {
   let refusal = '';
-  if (profile.status === 'valide') {
-    currentProfile = profile;
-    showView('home');
-  } else {
+  if (profile.status !== 'valide') {
+    await logRefusedLogin().catch(() => {}); // le journal ne doit jamais bloquer le message
     await signOut();
     refusal = REFUSAL_MESSAGES[profile.status];
+  } else if (profile.must_change_password) {
+    showView('reset'); // sans currentProfile : ni barre ni accueil tant que le mot de passe est provisoire
+    showMessage('reset-info', 'Mot de passe provisoire : choisis ton propre mot de passe pour continuer.');
+  } else {
+    currentProfile = profile;
+    showView('home');
   }
   return refusal;
 }
@@ -105,7 +110,9 @@ async function onResetSubmit(event) {
   } else {
     try {
       await updatePassword(password);
+      await clearMustChangePassword();
       event.target.reset();
+      showMessage('reset-info', '');
       await logout();
       showMessage('login-info', 'Mot de passe changé. Connecte-toi avec le nouveau.');
     } catch (e) {
@@ -114,10 +121,12 @@ async function onResetSubmit(event) {
   }
 }
 
-// Depuis l'accueil, retour à l'accueil ; depuis le lien du mail, la session de récupération est fermée.
+// Depuis « Mon compte », retour à « Mon compte » ; depuis le lien du mail ou un mot de passe provisoire,
+// la session est fermée.
 async function cancelReset() {
   document.getElementById('reset-form').reset();
   showMessage('reset-error', '');
-  if (currentProfile) showView('home');
+  showMessage('reset-info', '');
+  if (currentProfile) showView('account');
   else await logout();
 }

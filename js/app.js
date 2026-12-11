@@ -9,7 +9,6 @@ document.getElementById('forgot-form').addEventListener('submit', onForgotSubmit
 document.getElementById('reset-form').addEventListener('submit', onResetSubmit);
 document.getElementById('btn-to-forgot').addEventListener('click', () => showView('forgot'));
 document.getElementById('btn-forgot-back').addEventListener('click', () => showView('login'));
-document.getElementById('btn-change-password').addEventListener('click', () => showView('reset'));
 document.getElementById('btn-reset-cancel').addEventListener('click', () => cancelReset());
 
 if ('serviceWorker' in navigator) {

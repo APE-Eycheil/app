@@ -1,4 +1,4 @@
--- Test des droits sur `profiles` (0001 + 0002). À lancer UNIQUEMENT sur le projet de test.
+-- Test des droits sur `profiles` (0001 + 0002). Sur l'unique projet, avant la mise en production.
 -- Tout est annulé à la fin (rollback) : aucun compte ni code ne reste. Données fictives.
 -- Succès : la requête se termine sans erreur et renvoie les lignes « ok … ».
 begin;
@@ -47,8 +47,17 @@ insert into resultats select 'attente : is_validated() faux', not public.is_vali
 -- Membre validé : lit tous les profils, ne modifie rien.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', true);
 insert into resultats select 'membre : lit tous les profils', count(*) >= 3, count(*)::text from public.profiles;
-with u as (update public.profiles set is_treasurer = true where id = '00000000-0000-0000-0000-0000000000b1' returning 1)
-insert into resultats select 'membre : ne peut pas se faire trésorier', count(*) = 0, count(*)::text from u;
+with u as (update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-0000000000b1' returning 1)
+insert into resultats select 'membre : ne peut pas se promouvoir', count(*) = 0, count(*)::text from u;
+-- is_treasurer n'est plus modifiable directement (0004 : RPC set_treasurer).
+do $$ begin
+  begin
+    update public.profiles set is_treasurer = true where id = '00000000-0000-0000-0000-0000000000b1';
+    insert into resultats values ('membre : ne peut pas se faire trésorier', false, 'update accepté');
+  exception when insufficient_privilege then
+    insert into resultats values ('membre : ne peut pas se faire trésorier', true, 'permission denied');
+  end;
+end $$;
 
 -- Admin : peut valider un compte en attente.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);

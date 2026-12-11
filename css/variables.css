@@ -11,6 +11,8 @@
   --success: #139948;
   --danger: #de4544;
   --danger-bg: #ffe7e3;
+  --warning: #a35f00;
+  --warning-bg: #fff1d6;
 
   --radius-sm: 10px;
   --radius: 15px;
@@ -37,5 +39,7 @@
     --success: #4fd488;
     --danger: #ff7a78;
     --danger-bg: #3d2020;
+    --warning: #ffc266;
+    --warning-bg: #3d3020;
   }
 }

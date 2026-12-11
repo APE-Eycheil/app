@@ -13,6 +13,11 @@ h1 {
   font-size: 1.5rem;
 }
 
+h2 {
+  margin: var(--space-lg) 0 var(--space-sm);
+  font-size: 1.25rem;
+}
+
 label {
   display: block;
   margin: var(--space-md) 0 4px;
@@ -83,4 +88,15 @@ label {
   border-color: transparent;
   background: transparent;
   color: var(--accent);
+}
+
+.btn--accent {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn--danger {
+  border-color: var(--danger);
+  color: var(--danger);
 }

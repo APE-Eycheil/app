@@ -5,23 +5,90 @@ Scripts classiques chargés par `index.html` dans cet ordre (avec `?v=N`). Fonct
 | Fichier | Rôle |
 |---|---|
 | `config.js` | URL + clé publique Supabase |
-| `utils.js` | Fonctions pures : `escapeHtml` |
+| `utils.js` | Fonctions pures : `escapeHtml`, `addDays`, `dayOffset(date, eventDate)` (→ -3), `formatOffset(n)` (→ « J-3 », « J », « J+1 »), `formatShortDate` (« mar. 8 déc. »), `isOverdue(item)` |
 | `ui.js` | Helpers DOM partagés : `showMessage`, `makeReorderBtns`, `syncReorderBtns`, `setReorderDisabled` |
-| `data.js` | **Seul accès à Supabase** : `initData()`, auth (`signIn`, `signUp`, `signOut`, `loadOwnProfile`, `requestPasswordReset`, `updatePassword`, `isPasswordRecoveryLink`), puis `loadX()/saveX()` asynchrones par table |
+| `data.js` | **Seul accès à Supabase** : `initData()`, auth (`signIn`, `signUp`, `signOut`, `loadOwnProfile`, `requestPasswordReset`, `updatePassword`, `isPasswordRecoveryLink`), puis `loadX()/saveX()` asynchrones par table : `loadEvents` (avec compteurs fait / total / en retard), `saveEvent`, `createEvent(event, sections)`, `loadLastEdition(type)`, `loadEventChecklist(eventId)` (thèmes + lignes + personnes en une requête), `loadEventLog(eventId)`, `saveSection`, `deleteSection`, `saveItem`, `deleteItem`, `setItemDone`, `claimItem` / `unclaimItem`, `setItemAssignees`, `savePositions(table, ids)`, `loadMyItems` (en cours + finalisées), `loadOpenItems` (Coup d'pouce), `loadLineLibrary(titres)`, `loadProfiles` (prénoms des comptes validés), `loadTemplates`, `saveTemplate`, `deleteTemplate`, `saveTemplateItem`, `deleteTemplateItem`, `applyTemplate(eventId, templateId)`, `saveSectionAsTemplate(sectionId, title)` |
 | `auth.js` | Connexion par e-mail, inscription (prénom, e-mail, mot de passe, code), déconnexion, `currentProfile`, mot de passe oublié / nouveau mot de passe |
-| `nav.js` | `showView(name)`, `NAV_BUTTONS` ; barre du haut visible seulement avec `currentProfile` (compte validé entré par `enterWith`) |
+| `nav.js` | `showView(name, param)`, barre du haut, barre du bas, retour (voir « Navigation ») |
+| `popups.js` | Feuille du bas (`openSheet(titre, contenu)`, `closeSheet`), « Merci ! » (`showThanks`), « À une prochaine fois » (`showBye`), « Bravo ! » (`showBravo`) |
+| `home.js` | Accueil (voir « Accueil ») |
+| `pouce.js` | Vue `pouce` : onglets « À prendre » / « Mes coups de pouce » |
+| `events.js` | Vue `events` (cartes des événements) et vue `event` (en-tête, 3 chiffres, onglets) |
+| `newevent.js` | Vue `newevent` : page « Nouvel événement » (bureau / admin) |
+| `checklist.js` | Onglet Checklist : rendu et édition d'un thème et de ses lignes (`renderSection`, `renderItem`) ; feuille « Ajouter une liste » |
+| `history.js` | Onglet Historique d'un événement : leçons, leçons de la dernière édition, journal |
+| `templates.js` | Vue `templates` (« Modèles de listes ») : lecture pour tous ; bureau / admin : renommer, créer, supprimer un modèle, éditer ses étapes en place (texte, détails, J-x −1 j / +1 j / Sans date, tri par J-x), ajouter / supprimer une étape |
+| `plus.js` | Vue `plus` : carte du compte (initiale, prénom, rôle), menu, carte « Espace admin » |
+| `account.js` | Vue « Mon compte » : prénom (modifiable), rôle, trésorier, lien « Changer mon mot de passe » ; `ROLE_LABELS` (aussi utilisé par `admin.js`) |
+| `admin.js` | Vue « Comptes » (admin) : en attente, liste des comptes → fiche d'un compte (feuille), création, code d'invitation, journal |
 | `app.js` | Point d'entrée : branche les formulaires, service worker, première vue |
 
-## Ajouter une vue
-Une vue = `<section id="view-xxx" class="view">` dans `index.html` + `js/xxx.js` (fonction `initXxx()`) + entrée dans `NAV_BUTTONS` + une ligne `if (name === 'xxx') initXxx();` dans `showView` + bouton `#nav-xxx`. Même numéro `?v=` pour le nouveau script.
+## Référence visuelle
+La maquette interactive validée (hors dépôt, lien dans `AI/Pending/Maquette.md` tant qu'il existe) fixe écrans, parcours et textes. Ce fichier en garde la structure ; les libellés exacts sont dans le code. Comptes et mot de passe : le code fait foi.
+
+## Navigation
+- **Barre du bas**, 5 onglets : Accueil · Coup d'pouce (pastille orange, compteur rouge des lignes à prendre) · Événements · Dépenses · Plus. Onglet courant : `aria-current="page"`. Un onglet dont la vue n'est pas livrée n'est pas affiché (Dépenses arrive en phase 2).
+- **Barre du haut** : flèche retour (vues filles) · titre de la vue (page `event` : titre de l'événement) · badge du rôle (`ROLE_LABELS`, « Administrateur · trésorier » si les deux).
+- Vues racines : `home`, `pouce`, `events`, `plus`. Vues filles et retour : `event` → `events` ; `newevent` → `events` ; `templates`, `account`, `admin` → `plus`.
+- Les deux barres visibles seulement avec `currentProfile` (compte validé entré par `enterWith`).
+- Ajouter une vue : `<section id="view-xxx" class="view">` dans `index.html` + `js/xxx.js` (fonction `initXxx(param)`) + entrée dans `VIEWS` de `nav.js` (titre, parent, onglet actif). Même numéro `?v=` pour le nouveau script.
+- Plus : Mon compte · Modèles de listes · Se déconnecter ; carte violette « Espace admin » (compteur des comptes en attente) pour les admins seulement.
+
+## Accueil
+Dans l'ordre : « Bonjour <prénom> » + date du jour · gros bouton orange « Coup d'pouce » (« 3 lignes attendent quelqu'un ») · carte du prochain événement (compte à rebours, titre, date, barre d'avancement, « x en retard ») qui ouvre sa page · « Mes coups de pouce en cours » (mes lignes non faites, en retard d'abord ; case à cocher ; toucher le texte ouvre l'événement) + lien « Tous mes coups de pouce, finalisés compris › » (→ `pouce`, onglet « Mes coups de pouce »).
+
+## Coup d'pouce
+- **À prendre** : lignes non faites des événements à venir, sans personne (ni compte ni `other_people`), ou « ouvertes à tous » où je ne suis pas ; groupées par événement, les plus urgentes d'abord. Carte : pastille « Ouvert à tous · 2 participants », texte, liste, échéance, « Lire le détail › » (feuille : événement, pour quand, qui, « Comment faire » = détails) et bouton « Je m'en occupe » (« Je participe aussi » si ouverte à tous).
+- Prendre une ligne → `claimItem` → popup « Merci <prénom> ! » (résumé de la ligne, boutons « Mes coups de pouce » et « Super ! »).
+- **Mes coups de pouce** : bandeau vert (nombre finalisé) ; « En cours » (boutons « C'est fait » et « Me retirer ») ; « Finalisés » (cartes vertes : fait le…).
+- « Me retirer » → `unclaimItem` → popup « C'est noté, à une prochaine fois ! » avec « Finalement, je reste » (reprend la ligne) et « D'accord ».
+
+## Événements
+- Vue `events` : bouton pointillé « Nouvel événement » (bureau / admin) ; une carte par événement, à venir d'abord : titre, pastille compte à rebours (orange à 7 jours ou moins), date · lieu, barre d'avancement, « 5/12 faites », « 2 en retard ».
+- Vue `event` : date · lieu, compte à rebours ; cartes chiffres (lignes à faire + en retard ; les autres chiffres arrivent avec leur phase) ; onglets : Checklist · Historique, puis Présence, Créneaux, Dépenses à leur livraison (ordre final : Checklist, Présence, Créneaux, Dépenses, Historique).
+- Onglet Historique : « Leçons de cette édition » (zone de texte pour le bureau, texte pour les autres ; `events.lessons`) ; « Leçons de <dernière édition du même type> » ; « Journal » (`loadEventLog` : qui a coché, pris, s'est retiré, a été désigné « par X (admin) »).
+
+## Nouvel événement (page complète)
+1. « L'événement » : type, nom (défaut : libellé du type), date, heure, lieu.
+2. « Leçons de la dernière fois » du même type, s'il y en a.
+3. « Que reprendre ? » : onglets « Dernière édition » (`loadLastEdition(type)` ; coché en entier par défaut) / « Modèles » (rien de coché par défaut). Carte par thème : case à trois états (tout / partiel / rien), dépliable pour cocher ligne par ligne ; chaque ligne montre « J-13 · ven. 27 févr. » recalculé depuis la date saisie ; « Tout cocher » / « Tout décocher ».
+- Bandeau collant en bas : « 17 lignes dans 6 listes » + « Créer l'événement ».
+- Création : les thèmes de même titre (dernière édition + modèles) fusionnent côté page, puis **un seul appel** `createEvent(event, sections)` ; ouverture de la page du nouvel événement.
+- Changer de type recharge la dernière édition et remet la sélection par défaut.
+
+## Checklists (événement → thèmes → lignes)
+- Onglet Checklist : une carte par thème (`sections`, ordre `position`) ; en-tête touchable qui replie / déplie : titre, pastille rouge « 2 en retard », compteur « 3/12 », flèche. État replié gardé en mémoire le temps de la visite.
+- Ligne fermée, aérée : case à cocher (cible 44 px) · texte · puces des prénoms (comptes puis `other_people` ; « à désigner » sinon) et échéance « J-3 · mar. 8 déc. ». Classe `item--overdue` si `isOverdue`, `item--done` si faite. Sans personne, ou ouverte à tous sans moi : pastille « Je m'en occupe » à droite.
+- **Qui coche** : moi si la ligne m'est confiée ou n'est à personne ; un admin, toutes (c'est le geste « cocher pour quelqu'un ») ; sinon message « Seuls X ou un administrateur peuvent cocher cette ligne ». Case grisée quand je ne peux pas.
+- Cocher = mise à jour optimiste puis `setItemDone` + `showBravo` (« Bravo ! », coche animée, confettis, bouton « Annuler » quelques secondes) ; en cas d'erreur, la case revient et `showMessage` explique.
+- Toucher le texte ouvre la ligne en place (une seule ouverte à la fois) : Texte · Échéance (− / + d'un jour, libellé « J-3 · mar. 8 déc. », « Sans date ») · Détails (le « comment ») · « fait par X le… » si cochée · boutons : « Je m'en occupe aussi » / « Je ne m'en occupe plus » (→ popup d'au revoir), « Qui s'en occupe… » (**admin**, style violet « Admin » : feuille avec les comptes à cocher + prénom d'une personne sans compte), « Ouvert à tous » (bureau / admin, bouton à bascule), ↑↓ (`makeReorderBtns`), Supprimer, Fermer. Enregistrement à la sortie du champ ; Échap referme sans enregistrer.
+- Bas de carte : champ « Ajouter une ligne… » + bouton ➕ ; Entrée enregistre et garde le focus pour la suivante. Dessous, **bibliothèque de lignes** : « Déjà utilisées dans cette liste : » + puces « + texte » (`loadLineLibrary` : textes des lignes des thèmes de même titre dans les autres événements et du modèle de même titre, absents de la carte), ajout en un toucher. Puis lien « Enregistrer cette liste comme modèle » (bureau / admin).
+- Libellés : un thème s'affiche « liste » (cahier §5.2). Sous les cartes (bureau / admin) : bouton pointillé « Ajouter une liste » → feuille : modèles (titre, aperçu des premières étapes, « Ajouter » → `applyTemplate`) ou « liste vide : nom… » + « Créer ».
+- Le J-x se calcule toujours depuis `events.start_date` (jamais stocké sur la ligne).
+
+## Popups (`popups.js`)
+- Feuille du bas : fond assombri, titre collant + croix, 88 % de hauteur au plus, `role="dialog"` ; une seule à la fois ; Échap et toucher le fond ferment.
+- Merci : coche verte qui « pop », confettis, « Merci <prénom> ! », encadré vert (ligne ou créneau pris, date, détails).
+- Au revoir : main qui salue, ton sans reproche, « Finalement, je reste » / « D'accord » ; sert pour une ligne comme pour un créneau.
+- Bravo : bandeau vert au-dessus de la barre du bas, disparaît seul ; « Annuler » décoche.
+- Animations coupées si `prefers-reduced-motion`.
 
 ## Mot de passe oublié
-- Vues : `view-forgot` (saisie de l'e-mail) et `view-reset` (nouveau mot de passe). Lien « Mot de passe oublié ? » sur `view-login` ; bouton « Changer mon mot de passe » sur `view-home` ouvre aussi `view-reset`.
+- Vues : `view-forgot` (saisie de l'e-mail) et `view-reset` (nouveau mot de passe). Lien « Mot de passe oublié ? » sur `view-login` ; bouton « Changer mon mot de passe » sur `view-account` ouvre aussi `view-reset`.
 - `requestPasswordReset(email)` envoie le mail ; `redirectTo` = `location.origin + location.pathname` (relatif à `/app/`, jamais écrit en dur). Le message affiché est **toujours le même**, que l'e-mail existe ou non (pas de fuite sur les comptes).
 - Le lien du mail rouvre l'appli avec une session de récupération (`type=recovery` dans le fragment de l'URL). `isPasswordRecoveryLink()` (lu par `initData` avant `createClient`, qui efface le fragment) → `app.js` ouvre `view-reset` **au lieu de** `restoreSession` : tant que le nouveau mot de passe n'est pas posé, `enterWith` n'est pas appelé. L'événement `PASSWORD_RECOVERY` n'est pas utilisé : supabase-js l'émet après `getSession`, trop tard.
-- « Annuler » sur `view-reset` : retour à l'accueil si `currentProfile`, sinon déconnexion (ferme la session du lien).
+- « Annuler » sur `view-reset` : retour à « Mon compte » si `currentProfile`, sinon déconnexion (ferme la session du lien).
 - Message de `view-forgot` identique même en cas d'erreur (limite d'envoi comprise) : la limite « une minute par compte » révélerait sinon qu'un compte existe.
 - `updatePassword(pw)` (8 caractères minimum) puis `signOut()` et retour à `view-login` avec un message : se reconnecter passe de nouveau par `enterWith` (statut contrôlé).
+
+## Gestion des comptes
+- Ordre des scripts : `account.js` et `admin.js` après `nav.js`, avant `app.js`.
+- `data.js` : `loadAccounts()` (RPC `admin_list_accounts`), `updateProfile(id, fields)` (statut / rôle), `setTreasurer(id)`, `setInviteCode(code)`, `loadAuditLog()`, `adminCreateAccount(firstname, email, password)`, `adminSetPassword(id, password)`, `adminDeleteAccount(id)` (les trois via l'Edge Function `admin-comptes`), `updateOwnFirstname(firstname)`, `clearMustChangePassword()`, `logRefusedLogin()`. Règles côté base : `supabase/CLAUDE.md`.
+- Vue `admin`, style de la maquette : bandeau violet « Admin », « En attente de validation » (Valider / Refuser), « Tous les comptes » (ligne : initiale, prénom, rôle › ) → **fiche du compte en feuille** (rôle Membre / Bureau / Admin, « Désigner trésorier », mot de passe provisoire, désactiver / réactiver, supprimer si jamais validé ; rien sur soi-même), puis les autres sections. Mêmes fonctions de `data.js`.
+- Vue `admin` : rechargée en entier (`renderAdmin()`) après chaque action ; chaque action destructive (refuser, désactiver, supprimer, rétrograder un admin) passe par `confirm()`. Sections dans l'ordre : En attente → Comptes → Créer un compte → Code d'invitation → Journal (50 dernières lignes). Erreur de la base affichée telle quelle dans `#admin-error` (les messages des RPC sont en français).
+- Mot de passe provisoire (créé ou réinitialisé par un admin) : `profile.must_change_password` → `enterWith` ouvre `view-reset` avec le message « choisis ton mot de passe », sans `currentProfile` (pas de barre, pas d'accueil). Après `updatePassword` : `clearMustChangePassword()`, déconnexion, reconnexion normale. « Annuler » = déconnexion.
+- Connexion d'un compte non validé : `logRefusedLogin()` avant `signOut()` (journal admin).
+- Vue `account` : `currentProfile` mis à jour après changement de prénom.
 
 ## Invariants
 - Une vue ne parle jamais à Supabase directement : elle appelle `data.js`.

@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#5c6ae5">
   <title>APE Eycheil</title>
-  <link rel="manifest" href="manifest.webmanifest?v=5">
+  <link rel="manifest" href="manifest.webmanifest?v=6">
   <link rel="icon" href="icons/icon.svg">
   <link rel="apple-touch-icon" href="icons/icon-512.png">
-  <link rel="stylesheet" href="css/reset.css?v=5">
-  <link rel="stylesheet" href="css/variables.css?v=5">
-  <link rel="stylesheet" href="css/base.css?v=5">
-  <link rel="stylesheet" href="css/layout.css?v=5">
+  <link rel="stylesheet" href="css/reset.css?v=6">
+  <link rel="stylesheet" href="css/variables.css?v=6">
+  <link rel="stylesheet" href="css/base.css?v=6">
+  <link rel="stylesheet" href="css/layout.css?v=6">
+  <link rel="stylesheet" href="css/admin.css?v=6">
 </head>
 <body>
 
@@ -19,6 +20,8 @@
   <header id="topbar" class="topbar" hidden>
     <nav class="topbar__nav" aria-label="Navigation principale">
       <button id="nav-home" class="nav-btn" type="button">Accueil</button>
+      <button id="nav-account" class="nav-btn" type="button">Mon compte</button>
+      <button id="nav-admin" class="nav-btn" type="button" hidden>Comptes</button>
     </nav>
     <button id="btn-logout" class="nav-btn" type="button">Se déconnecter</button>
   </header>
@@ -58,6 +61,7 @@
     <!-- Vue : nouveau mot de passe (lien du mail, ou « Changer mon mot de passe » depuis l'accueil) -->
     <section id="view-reset" class="view" hidden>
       <h1>Nouveau mot de passe</h1>
+      <p id="reset-info" class="form-info" role="status" hidden></p>
       <form id="reset-form">
         <label for="reset-password">Nouveau mot de passe (8 caractères minimum)</label>
         <input id="reset-password" class="form-input" type="password" name="new-password" autocomplete="new-password" minlength="8" required>
@@ -92,17 +96,71 @@
     <section id="view-home" class="view" hidden>
       <h1>Accueil</h1>
       <p>Phase 0 : squelette en place.</p>
+    </section>
+
+    <!-- Vue : mon compte -->
+    <section id="view-account" class="view" hidden>
+      <h1>Mon compte</h1>
+      <p id="account-role" class="form-note"></p>
+      <form id="account-form">
+        <label for="account-firstname">Prénom (visible des autres membres)</label>
+        <input id="account-firstname" class="form-input" type="text" name="firstname" autocomplete="given-name" maxlength="40" required>
+        <p id="account-info" class="form-info" role="status" hidden></p>
+        <p id="account-error" class="form-error" role="alert" hidden></p>
+        <button class="btn btn--primary" type="submit">Enregistrer</button>
+      </form>
       <button id="btn-change-password" class="btn btn--link" type="button">Changer mon mot de passe</button>
+    </section>
+
+    <!-- Vue : comptes (administrateurs ; droits contrôlés par la base) -->
+    <section id="view-admin" class="view" hidden>
+      <h1>Comptes</h1>
+      <div id="admin-messages">
+        <p id="admin-info" class="form-info" role="status" hidden></p>
+        <p id="admin-error" class="form-error" role="alert" hidden></p>
+      </div>
+
+      <h2>En attente de validation</h2>
+      <p id="admin-pending-empty" class="form-note">Aucune demande en attente.</p>
+      <div id="admin-pending"></div>
+
+      <h2>Tous les comptes</h2>
+      <div id="admin-accounts"></div>
+
+      <h2>Créer un compte</h2>
+      <form id="admin-create-form">
+        <p class="form-note">Compte validé tout de suite. La personne devra changer le mot de passe provisoire à sa première connexion.</p>
+        <label for="admin-create-firstname">Prénom</label>
+        <input id="admin-create-firstname" class="form-input" type="text" name="firstname" autocomplete="off" maxlength="40" required>
+        <label for="admin-create-email">E-mail</label>
+        <input id="admin-create-email" class="form-input" type="email" name="email" autocomplete="off" required>
+        <label for="admin-create-password">Mot de passe provisoire (8 caractères minimum)</label>
+        <input id="admin-create-password" class="form-input" type="text" name="temporary-password" autocomplete="off" minlength="8" required>
+        <button class="btn btn--primary" type="submit">Créer le compte</button>
+      </form>
+
+      <h2>Code d'invitation</h2>
+      <form id="admin-code-form">
+        <p class="form-note">À communiquer dans les groupes WhatsApp, jamais sur une affiche. L'ancien code cesse de marcher aussitôt.</p>
+        <label for="admin-code">Nouveau code (6 caractères minimum)</label>
+        <input id="admin-code" class="form-input" type="text" name="invite-code" autocomplete="off" autocapitalize="none" minlength="6" required>
+        <button class="btn btn--primary" type="submit">Changer le code</button>
+      </form>
+
+      <h2>Journal</h2>
+      <ul id="admin-audit" class="audit-list"></ul>
     </section>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-  <script src="js/config.js?v=5"></script>
-  <script src="js/utils.js?v=5"></script>
-  <script src="js/ui.js?v=5"></script>
-  <script src="js/data.js?v=5"></script>
-  <script src="js/auth.js?v=5"></script>
-  <script src="js/nav.js?v=5"></script>
-  <script src="js/app.js?v=5"></script>
+  <script src="js/config.js?v=6"></script>
+  <script src="js/utils.js?v=6"></script>
+  <script src="js/ui.js?v=6"></script>
+  <script src="js/data.js?v=6"></script>
+  <script src="js/auth.js?v=6"></script>
+  <script src="js/nav.js?v=6"></script>
+  <script src="js/account.js?v=6"></script>
+  <script src="js/admin.js?v=6"></script>
+  <script src="js/app.js?v=6"></script>
 </body>
 </html>

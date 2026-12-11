@@ -3,7 +3,7 @@
 // Les données (Supabase) ne sont jamais mises en cache : hors ligne reporté en phase 4.
 // Incrémenter CACHE_VERSION en même temps que les ?v= de index.html.
 // ═══════════════════════════════════════════════════════════════════════════════
-const CACHE_VERSION = 5;
+const CACHE_VERSION = 6;
 const CACHE_NAME = 'ape-shell-v' + CACHE_VERSION;
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 

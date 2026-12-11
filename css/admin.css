@@ -1,0 +1,61 @@
+/* ── Vues « Comptes » et « Mon compte » ──────────────────────────────────── */
+.account-card {
+  margin-top: var(--space-md);
+  padding: var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.account-card h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: 1.125rem;
+}
+
+.account-card__meta {
+  margin-top: 4px;
+  color: var(--text-2);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.badge {
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.badge--en_attente {
+  background: var(--warning-bg);
+  color: var(--warning);
+}
+
+.badge--refuse,
+.badge--desactive {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.audit-list {
+  margin-top: var(--space-sm);
+  padding-left: var(--space-md);
+  color: var(--text-2);
+  font-size: 0.875rem;
+}
+
+.audit-list li {
+  margin-top: 4px;
+}
