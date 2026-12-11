@@ -15,7 +15,10 @@ const DATABASE_ERROR_MESSAGES = {
 };
 
 function translateError(error) {
-  const message = DATABASE_ERROR_MESSAGES[error.code];
+  // Doublon de titre de modèle : message de la RPC (0010) ou nom de l'index unique.
+  const isTemplateTitle = error.code === '23505'
+    && /templates_title_unique|Un modèle porte déjà ce titre/.test(`${error.message} ${error.details}`);
+  const message = isTemplateTitle ? 'Un modèle porte déjà ce titre.' : DATABASE_ERROR_MESSAGES[error.code];
   return message ? Object.assign(new Error(message), { code: error.code }) : error;
 }
 

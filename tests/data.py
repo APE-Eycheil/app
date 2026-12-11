@@ -103,6 +103,12 @@ def run_logic(page):
                                                                                  'p_sections': [{'title': 'Caisse', 'template_id': None, 'items': [{'text': 'Fonds', 'details': None, 'offset_days': -3}]}]}])
     r = ev("{ items: [{ data: null, error: { code: '42501', message: 'new row violates row-level security policy' } }] }, () => saveItem({ section_id: 's', text: 'x' })")
     check('erreur 42501 traduite en français', r.get('error') == 'Action refusée : tes droits ne le permettent pas.')
+    for label, err in (('RPC', "{ code: '23505', message: 'Un modèle porte déjà ce titre.' }"),
+                       ('index', "{ code: '23505', message: 'duplicate key value violates unique constraint \"templates_title_unique\"' }")):
+        r = ev("{ items: [{ data: null, error: " + err + " }] }, () => saveItem({ section_id: 's', text: 'x' })")
+        check(f'23505 titre de modèle ({label}) : message dédié', r.get('error') == 'Un modèle porte déjà ce titre.')
+    r = ev("{ items: [{ data: null, error: { code: '23505', message: 'duplicate key value violates unique constraint \"autre\"' } }] }, () => saveItem({ section_id: 's', text: 'x' })")
+    check('autre 23505 : Déjà enregistré.', r.get('error') == 'Déjà enregistré.')
     r = ev("{ items: [{ data: null, error: { code: 'P0001', message: 'Seuls les X peuvent cocher.' } }] }, () => setItemDone('i', true)")
     check('message levé par la base gardé tel quel', r.get('error') == 'Seuls les X peuvent cocher.')
 
