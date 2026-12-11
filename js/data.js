@@ -1,8 +1,54 @@
 // ═══════════════════════════════════════════════════════════════════════════════
-// DATA — seul fichier qui parle à Supabase ; le reste de l'appli appelle ces fonctions.
+// DATA — avec les autres fichiers data-*.js, seul accès à Supabase ; le reste de l'appli
+// appelle ces fonctions. Ici : client, outils communs, authentification, comptes.
 // ═══════════════════════════════════════════════════════════════════════════════
 let db = null;
 let arrivedByRecoveryLink = false;
+
+// ── Outils communs ───────────────────────────────────────────────────────────
+// Erreurs de la base traduites ; celles de nos triggers et RPC sont déjà en français.
+const DATABASE_ERROR_MESSAGES = {
+  '42501': 'Action refusée : tes droits ne le permettent pas.',
+  '23502': 'Texte vide ou trop long.',
+  '23514': 'Texte vide ou trop long.',
+  '23505': 'Déjà enregistré.'
+};
+
+function translateError(error) {
+  const message = DATABASE_ERROR_MESSAGES[error.code];
+  return message ? Object.assign(new Error(message), { code: error.code }) : error;
+}
+
+// Données d'une requête ou d'un appel RPC, erreur levée sinon.
+async function runQuery(query) {
+  const { data, error } = await query;
+  if (error) throw translateError(error);
+  return data;
+}
+
+// Une RLS qui refuse un update / delete ne lève pas d'erreur : elle ne touche aucune ligne.
+// D'où le .select() et le compte des lignes touchées.
+async function expectRows(query, expected = 1) {
+  const rows = await runQuery(query.select());
+  if (rows.length !== expected) throw new Error('Action refusée, ou élément supprimé entre-temps : recharge la page.');
+  return rows;
+}
+
+// Seules les colonnes accordées à la page (droits par colonne : une autre = « permission denied ») ;
+// champ vide → null (dates, heure, texte facultatif).
+function pickFields(object, fields) {
+  const picked = {};
+  fields.filter(field => field in object).forEach(field => {
+    picked[field] = object[field] === '' ? null : object[field];
+  });
+  return picked;
+}
+
+async function loadOwnId() {
+  const { data: { session } } = await db.auth.getSession();
+  if (!session) throw new Error('Session expirée : reconnecte-toi.');
+  return session.user.id;
+}
 
 function initData() {
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return false;
@@ -65,9 +111,7 @@ async function loadOwnProfile() {
 // ── Gestion des comptes (droits vérifiés par la base : supabase/CLAUDE.md) ────
 // Erreurs des RPC : messages en français levés par la base, affichés tels quels.
 async function callRpc(name, args) {
-  const { data, error } = await db.rpc(name, args);
-  if (error) throw error;
-  return data;
+  return runQuery(db.rpc(name, args));
 }
 
 // Admins seulement : profils + e-mail + dernière connexion.
@@ -77,8 +121,7 @@ async function loadAccounts() {
 
 // Statut et rôle uniquement (seules colonnes modifiables depuis la page).
 async function updateProfile(id, fields) {
-  const { error } = await db.from('profiles').update(fields).eq('id', id);
-  if (error) throw error;
+  await expectRows(db.from('profiles').update(fields).eq('id', id));
 }
 
 async function setTreasurer(id) {
@@ -90,9 +133,7 @@ async function setInviteCode(code) {
 }
 
 async function loadAuditLog() {
-  const { data, error } = await db.from('audit_log').select('*').order('id', { ascending: false }).limit(50);
-  if (error) throw error;
-  return data;
+  return runQuery(db.from('audit_log').select('*').order('id', { ascending: false }).limit(50));
 }
 
 async function updateOwnFirstname(firstname) {

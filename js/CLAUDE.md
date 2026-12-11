@@ -7,7 +7,8 @@ Scripts classiques chargés par `index.html` dans cet ordre (avec `?v=N`). Fonct
 | `config.js` | URL + clé publique Supabase |
 | `utils.js` | Fonctions pures : `escapeHtml`, `addDays`, `dayOffset(date, eventDate)` (→ -3), `formatOffset(n)` (→ « J-3 », « J », « J+1 »), `formatShortDate` (« mar. 8 déc. »), `isOverdue(item)` (`done`, `due_date`), `todayString()` (date locale), `formatCountdown(eventDate)` (« Jour J », « Dans 93 jours »). Dates `AAAA-MM-JJ` découpées à la main, jamais `new Date('AAAA-MM-JJ')` ni `toISOString()` |
 | `ui.js` | Helpers DOM partagés : `showMessage`, `makeReorderBtns`, `syncReorderBtns`, `setReorderDisabled` |
-| `data.js` | **Seul accès à Supabase** : `initData()`, auth (`signIn`, `signUp`, `signOut`, `loadOwnProfile`, `requestPasswordReset`, `updatePassword`, `isPasswordRecoveryLink`), puis `loadX()/saveX()` asynchrones par table : `loadEvents` (avec compteurs fait / total / en retard), `saveEvent`, `deleteEvent`, `createEvent(event, sections)`, `loadLastEdition(type)`, `loadEventChecklist(eventId)` (thèmes + lignes + personnes en une requête), `loadEventLog(eventId)`, `saveSection`, `deleteSection`, `saveItem`, `deleteItem`, `setItemDone`, `claimItem` / `unclaimItem`, `setItemAssignees`, `savePositions(table, ids)`, `loadMyItems` (en cours + finalisées), `loadOpenItems` (Coup d'pouce), `loadLineLibrary(titres)`, `loadProfiles` (prénoms des comptes validés), `loadTemplates`, `saveTemplate`, `deleteTemplate`, `saveTemplateItem`, `deleteTemplateItem`, `applyTemplate(eventId, templateId)`, `saveSectionAsTemplate(sectionId, title)` |
+| `data.js` | Accès à Supabase (avec `data-*.js`) : `initData()`, outils communs (voir « Accès aux données »), auth (`signIn`, `signUp`, `signOut`, `loadOwnProfile`, `requestPasswordReset`, `updatePassword`, `isPasswordRecoveryLink`), comptes (« Gestion des comptes ») |
+| `data-checklists.js` | Événements, check-lists, tâches, modèles (voir « Accès aux données ») |
 | `auth.js` | Connexion par e-mail, inscription (prénom, e-mail, mot de passe, code), déconnexion, `currentProfile`, mot de passe oublié / nouveau mot de passe |
 | `nav.js` | `VIEWS`, `showView(name, param)`, barre du haut, barre du bas, retour et `popstate` (voir « Navigation ») |
 | `popups.js` | `openSheet(titre, ...nœuds)` (renvoie le corps), `closeSheet`, `showThanks(lignes, onMine?)`, `showBye(lignes, onStay)`, `showBravo(onUndo)` ; helpers `makeElement`, `makeButton` |
@@ -22,6 +23,18 @@ Scripts classiques chargés par `index.html` dans cet ordre (avec `?v=N`). Fonct
 | `account.js` | Vue « Mon compte » : prénom (modifiable), rôle, trésorier, lien « Changer mon mot de passe » ; `ROLE_LABELS` et `describeRole(profile)` (« Administrateur · trésorier », utilisés par la barre du haut, Plus et `admin.js`) |
 | `admin.js` | Vue « Comptes » (admin) : en attente, liste des comptes → fiche d'un compte (feuille), création, code d'invitation, journal |
 | `app.js` | Point d'entrée : branche les formulaires, service worker, première vue |
+
+## Accès aux données
+- Seuls `data.js` et `data-*.js` appellent Supabase (`db`). Lecture : `runQuery(query)` (données, ou erreur traduite : `DATABASE_ERROR_MESSAGES`, messages de nos triggers / RPC gardés). Update / delete : `expectRows(query, n = 1)` ajoute `.select()` et lève une erreur si le nombre de lignes touchées diffère (une RLS qui refuse ne lève rien, elle ne touche aucune ligne). Écriture : `pickFields(objet, colonnes)` n'envoie que les colonnes accordées (une autre = « permission denied »), `''` → `null`.
+- `saveX(objet)` : insère sans `id`, modifie sinon (seulement les champs présents) ; renvoie la ligne. `deleteX(id)`. `saveEvent` modifie seulement (création : `createEvent`) ; « Vie de l'asso » : la vue n'envoie que titre, lieu, description (0009 refuse le reste et la suppression).
+- Lectures, formes rendues :
+  - `loadEvents()` : par date (sans date à la fin), + `itemCount`, `doneCount`, `overdueCount`.
+  - `loadEventChecklist(id)` : l'événement + `sections[].items[]` rangés par position ; chaque tâche + `assignees: [{id, firstname}]`, `done_by_name`.
+  - `loadLastEdition(type, currentEvent?)` : même type, la plus récente (sans date à la fin), avec `sections[].items[]` (sans personnes), ou `null` ; avec `currentEvent` (Historique) : un autre événement, strictement antérieur s'il a une date.
+  - `loadMyItems()` (mes tâches, faites comprises, tous événements : la vue filtre) et `loadOpenItems()` (Coup d'pouce, déjà filtré : non faites, événements ouverts, à personne ou ouvertes à tous sans moi) : tâches + `assignees`, `section_title`, `event: {id, title, type, start_date, status}`, par échéance (sans date à la fin).
+  - `loadLineLibrary(titres)` → `{titre: [{text, details, offset_days}]}` : textes uniques, modèle de même titre d'abord ; la vue retire ceux déjà sur la carte.
+  - `loadEventLog(id)` (plus récent d'abord ; `actor_name` nul = geste sans compte), `loadProfiles()` (`id`, `firstname` des comptes validés), `loadTemplates()` (+ `template_items` rangées).
+- Gestes : `createEvent(event, sections)`, `applyTemplate(eventId, templateId)`, `saveSectionAsTemplate(sectionId, title)` (RPC, renvoient un id) ; `setItemDone(id, done)` (renvoie la ligne : `done_by`, `done_at`) ; `claimItem(id)` / `unclaimItem(id)` (mon compte, `loadOwnId()`) ; `setItemAssignees(id, profileIds, otherPeople)` (admin : remplace ; `other_people` écrit d'abord, la garde refuse un non-admin avant tout changement) ; `savePositions(table, ids)` (sections, items, templates, template_items ; position = rang).
 
 ## Référence visuelle
 La maquette interactive validée (hors dépôt, lien dans `AI/Pending/Maquette.md` tant qu'il existe) fixe écrans, parcours et textes. Ce fichier en garde la structure ; les libellés exacts sont dans le code. Comptes et mot de passe : le code fait foi.
@@ -86,7 +99,7 @@ Dans l'ordre : « Bonjour <prénom> » + date du jour · gros bouton orange « C
 - `updatePassword(pw)` (8 caractères minimum) puis `signOut()` et retour à `view-login` avec un message : se reconnecter passe de nouveau par `enterWith` (statut contrôlé).
 
 ## Gestion des comptes
-- Ordre des scripts : `ui.js`, `popups.js`, `data.js`, `auth.js`, `nav.js`, `account.js`, `admin.js`, `plus.js`, `app.js`.
+- Ordre des scripts : `ui.js`, `popups.js`, `data.js`, `data-checklists.js`, `auth.js`, `nav.js`, `account.js`, `admin.js`, `plus.js`, `app.js`.
 - `data.js` : `loadAccounts()` (RPC `admin_list_accounts`), `updateProfile(id, fields)` (statut / rôle), `setTreasurer(id)`, `setInviteCode(code)`, `loadAuditLog()`, `adminCreateAccount(firstname, email, password)`, `adminSetPassword(id, password)`, `adminDeleteAccount(id)` (les trois via l'Edge Function `admin-comptes`), `updateOwnFirstname(firstname)`, `clearMustChangePassword()`, `logRefusedLogin()`. Règles côté base : `supabase/CLAUDE.md`.
 - Vue `admin`, style de la maquette : bandeau violet « Admin », « En attente de validation » (Valider / Refuser), « Tous les comptes » (ligne : initiale, prénom, rôle › ) → **fiche du compte en feuille** (rôle Membre / Bureau / Admin, « Désigner trésorier », mot de passe provisoire, désactiver / réactiver, supprimer si jamais validé ; rien sur soi-même), puis les autres sections. Mêmes fonctions de `data.js`.
 - Vue `admin` : rechargée en entier (`renderAdmin()`) après chaque action ; chaque action destructive (refuser, désactiver, supprimer, rétrograder un admin) passe par `confirm()`. Sections dans l'ordre : En attente → Comptes → Créer un compte → Code d'invitation → Journal (50 dernières lignes). Erreur de la base affichée telle quelle dans `#admin-error` (les messages des RPC sont en français).
@@ -95,6 +108,6 @@ Dans l'ordre : « Bonjour <prénom> » + date du jour · gros bouton orange « C
 - Vue `account` : `currentProfile` mis à jour après changement de prénom.
 
 ## Invariants
-- Une vue ne parle jamais à Supabase directement : elle appelle `data.js`.
+- Une vue ne parle jamais à Supabase directement : elle appelle `data.js` / `data-*.js`.
 - `initData()` renvoie `false` tant que le projet n'est pas configuré : l'appli affiche alors un message au lieu de planter.
 - Les droits réels sont dans les RLS ; `currentProfile.role` ne sert qu'à afficher ou masquer.

@@ -15,7 +15,7 @@ Résoudre exactement la demande, rien de plus. Avant d'écrire, chercher le méc
 - Nom = ce que fait exactement le code (`isOverdue`, pas `check`). Pas d'abréviation. Corriger le nom dans le même changement si le comportement change.
 - **Uniformité** : deux choses qui font pareil passent par un seul helper dans `ui.js` / `utils.js`, paramétré. Toute liste réordonnable utilise `makeReorderBtns` / `syncReorderBtns`.
 - **Tout texte saisi inséré dans `innerHTML` passe par `escapeHtml()`** ; sinon `textContent`.
-- **Seul `js/data.js` appelle Supabase.** Les vues appellent ses fonctions (`loadTasks()`, `saveTask()`…).
+- **Seuls `js/data.js` et `js/data-*.js` appellent Supabase.** Les vues appellent leurs fonctions (`loadEvents()`, `saveItem()`…).
 - Pas de style inline sauf valeur calculée. Valeur répétée → variable CSS.
 - HTML sémantique : `<button type="button">` pour les actions, `<label for>` sur chaque champ, `aria-label` sur un bouton à icône seule, focus visible.
 - Mobile d'abord (≥ 360 px), cibles tactiles ≥ 44 px, thème clair/sombre automatique.

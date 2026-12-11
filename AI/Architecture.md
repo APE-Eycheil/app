@@ -4,7 +4,7 @@ Résumé de conception. Besoins complets et décisions : `cahier-des-charges.md`
 
 ## Couches
 ```
-index.html (vues) → js/<vue>.js → js/data.js → Supabase (Auth · Postgres+RLS · Storage privé)
+index.html (vues) → js/<vue>.js → js/data.js, js/data-*.js → Supabase (Auth · Postgres+RLS · Storage privé)
 ```
 La page est publique ; **toute la protection est dans les RLS**. Une vue ne contient jamais de règle de sécurité, seulement de l'affichage.
 

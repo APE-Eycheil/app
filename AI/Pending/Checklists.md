@@ -8,14 +8,15 @@ Docs written: `cahier-des-charges.md` §5.2, 5.2 bis, 5.4, §6, §10, §12, §14
 - [x] `supabase/migrations/0008_modeles_initiaux.sql` : modèles ci-dessous (validés, voir la section) + événement « Vie de l'asso » (type `asso`, sans date). Essayée (migration + `supabase/tests/0008_modeles_initiaux.sql` dans une transaction annulée : 7 `ok`), appliquée le 2026-12-11, test relancé après application : 7 `ok`.
 
 ## Corrections issues de l'audit du 2026-12-11 (côté page, restantes)
-- [ ] `data.js` : `.select()` après chaque update / delete, erreur si 0 ligne (une RLS qui refuse ne lève pas d'erreur). Fichiers séparés `data-checklists.js` et `item-edit.js` (taille) ; invariant « seuls les fichiers `data*` parlent à Supabase ».
+- [x] `data.js` : `.select()` après chaque update / delete, erreur si 0 ligne (une RLS qui refuse ne lève pas d'erreur) : `expectRows` (2026-12-11, `updateProfile` compris). Fichier séparé `data-checklists.js` ; invariant « seuls `data.js` / `data-*.js` parlent à Supabase » (`js/CLAUDE.md`, `AI/CodingStyle.md`).
+- [ ] `item-edit.js` séparé de `checklist.js` (taille) : avec l'étape 4.
 - [x] `nav.js` : appels paresseux (`init` en flèches), pas deux `const` globales de même nom ; bouton retour du téléphone : `history.pushState` / `popstate` sans changer l'adresse (fragment conservé), testé par `tests/navigation.py` (2026-12-11). Reste à vérifier à la main : lien de récupération réel sur téléphone.
 - [x] `utils.js` : dates `AAAA-MM-JJ` découpées à la main (jamais `new Date('AAAA-MM-JJ')` ni `toISOString()`), test `tests/utils.py` vert (2026-12-11). Libellés : « Jour J », compte à rebours « Dans 93 jours » (maquette).
 - [x] Étape 1 : `tests/inscription.py` et `tests/recuperation_mdp.py` adaptés (Plus avant `#btn-logout` / `#nav-account`).
 - [ ] Les relancer (`--connexion`) avec `APE_TEST_*` : pas lancés le 2026-12-11 (variables absentes), `py_compile` seulement.
 - [ ] `sw.js` : seulement `CACHE_VERSION` (la coquille ne met en cache ni CSS ni JS) ; `?v=` incrémenté à chaque poussée intermédiaire.
 - [ ] Page : bouton « Supprimer » d'une tâche visible pour son auteur et le bureau seulement ; `confirm()` avant de supprimer une check-list ; états vides partout ; checklist rechargée à l'ouverture et au retour au premier plan (`visibilitychange`) ; 360 px : grille de la barre du bas selon le nombre d'onglets, titre coupé, badge court, pastille « Je m'en occupe » sous le texte.
-- [ ] `loadLastEdition(type)` : dernier `start_date` (nuls à la fin), avec thèmes, autre que l'événement courant ; Historique : strictement antérieur.
+- [x] (2026-12-11) `loadLastEdition(type, currentEvent?)` : dernier `start_date` (nuls à la fin), avec thèmes, autre que l'événement courant ; Historique : strictement antérieur.
 - [ ] Bibliothèque : titre du thème gardé par défaut quand on l'enregistre comme modèle (fusion par titre).
 - [ ] `tests/checklist.py` : modifier la date d'un événement « [TEST] » (échéances décalées), renommer / supprimer une check-list.
 - Réponses de Félicien (2026-12-11) reportées dans le cahier §14, `supabase/`, `js/` CLAUDE.md et Architecture.
@@ -37,9 +38,11 @@ Ordre conseillé (chaque étape laisse une appli utilisable) :
 - [ ] 1 bis. Lancer `tests/comptes.py` (comptes de test) : adapté à Plus et à la fiche en feuille, jamais exécuté (variables `APE_TEST_*` absentes).
 - [x] 2. (fait le 2026-12-11, `?v=8`) `js/utils.js` : `addDays`, `dayOffset`, `formatOffset`, `formatShortDate`, `isOverdue`, compte à rebours (« dans 2 jours », « J-93 »).
   Lire: `js/utils.js` (11 lignes, seulement `escapeHtml` : ajouter les fonctions de date à la suite), `tests/CLAUDE.md` (test de `utils.js` : le faire dans Playwright en évaluant les fonctions dans la page, comme `tests/navigation.py`).
-- [ ] 3. `js/data.js` : fonctions listées dans `js/CLAUDE.md`.
+- [x] 3. (fait le 2026-12-11, `?v=9`) `js/data.js` + `js/data-checklists.js` : fonctions listées dans `js/CLAUDE.md` ; `tests/data.py` vert (faux client + syntaxe de chaque requête contre l'API, sans compte).
+- [ ] 3 bis. Avec comptes de test (`APE_TEST_*`), vérifier sur de vraies lignes ce que `tests/data.py` ne voit pas (syntaxe seule) : alias `mine:item_assignees!inner` + filtre `mine.profile_id` de `loadMyItems` (les autres personnes restent dans `assignees`), filtre imbriqué `sections.events.status` de `loadOpenItems`, ordre imbriqué `referencedTable: 'sections.items'`, `profiles!done_by` → `done_by_name`. Couvert par `tests/checklist.py` (étape 4) : le lancer.
   Lire: `supabase/migrations/0007_checklists.sql` (tables, colonnes accordées, `apply_template`, `save_section_as_template`, `create_event`), `supabase/migrations/0008_modeles_initiaux.sql` (modèles et « Vie de l'asso » déjà en base : la page ne crée jamais « Vie de l'asso »).
 - [ ] 4. `js/events.js`, `js/checklist.js`, `js/history.js`, `js/templates.js` ; vues `view-events`, `view-event`, `view-templates` ; `css/events.css`, `css/checklist.css`.
+  Lire: `js/CLAUDE.md` (« Accès aux données » : formes rendues), `js/data-checklists.js` (`loadEvents`, `loadEventChecklist`, `loadEventLog`, `loadLastEdition(type, event)`, `saveItem`, `setItemDone`, `claimItem` / `unclaimItem`, `setItemAssignees`, `savePositions`, `loadLineLibrary`, `loadProfiles`, `loadTemplates`, `applyTemplate`, `saveSectionAsTemplate`), `js/utils.js` (`formatOffset`, `formatShortDate`, `formatCountdown`, `isOverdue`, `addDays`), `js/popups.js` (`openSheet`, `showThanks`, `showBye`, `showBravo`, `makeElement`, `makeButton`), `js/ui.js` (`showMessage`, `makeReorderBtns`, `syncReorderBtns`), `js/nav.js` (`VIEWS`, `TABS`), `js/plus.js` (ajouter « Modèles de check-lists »), `tests/navigation.py` (faux profil et fausses fonctions de données dans la page), `tests/data.py`.
 - [ ] 5. `js/newevent.js` + `view-newevent`.
 - [ ] 6. `js/pouce.js` + `view-pouce`, `css/pouce.css` ; `js/home.js` + `css/home.css`.
 - [ ] `index.html` : nouveaux scripts et feuilles, `?v=7` partout ; `sw.js` : `CACHE_VERSION` + nouveaux fichiers dans la liste mise en cache.
@@ -57,6 +60,14 @@ Ordre conseillé (chaque étape laisse une appli utilisable) :
 - [ ] Comparaison écran par écran avec la maquette à 390 px (captures Playwright).
 
 ## Notes de session
+- 2026-12-11 (lot 3, données) : `data.js` garde client, auth, comptes et les outils communs (`runQuery`, `expectRows(query, n = 1)`, `pickFields`, `translateError`, `loadOwnId`, `callRpc`) ; tout le reste dans `data-checklists.js` (≈ 230 lignes). Choix :
+  - `saveEvent(event)` modifie seulement (création = `createEvent`) ; `saveX(objet)` insère sans `id`, modifie sinon, n'envoie que les colonnes accordées présentes dans l'objet (`''` → `null`) : la vue peut passer l'objet lu, les champs calculés (`assignees`, `itemCount`…) ne partent pas.
+  - `loadEventChecklist(id)` rend l'événement lui-même avec ses check-lists (pas de `loadEvent` à part) : en-tête, chiffres et onglets depuis une seule lecture.
+  - `loadLastEdition(type, currentEvent?)` : « avec thèmes » compris comme « rend ses check-lists et tâches », pas comme « seulement un événement qui en a » ; Historique : passer l'événement courant.
+  - `loadMyItems` rend tout (faites comprises, événements terminés compris) : `home.js` / `pouce.js` filtrent (`event.status`, `done`).
+  - `loadLineLibrary` rend aussi `details` et `offset_days` (le J-x du modèle d'abord) : l'ajout en un toucher peut les reprendre.
+  - Erreurs : 42501, 23502, 23505, 23514 traduites (`DATABASE_ERROR_MESSAGES`) ; « 0 ligne touchée » → « Action refusée, ou élément supprimé entre-temps : recharge la page. » ; supprimer « Vie de l'asso » (0009) tombe dans ce cas : ne pas afficher le bouton.
+  - `?v=9`, `CACHE_VERSION = 9`. `tests/data.py` : 31 contrôles de logique + 33 requêtes refusées par la base (42501) + aucune erreur JS ; `navigation.py` (31) et `utils.py` toujours verts.
 - 2026-12-11 (lot 1, socle visuel) : fait `variables.css` (palette + sombre dérivé), `components.css`, `popups.css`, `layout.css`, `admin.css` ; `popups.js`, `plus.js`, `nav.js` (`VIEWS`, onglets construits depuis `TABS` et affichés seulement si `view-xxx` existe : pouce et events apparaîtront seuls quand leurs sections seront dans `index.html`), `describeRole` dans `account.js` ; vue Comptes en lignes + fiche en feuille (`admin.js`) ; `?v=7` et `CACHE_VERSION = 7` ; `tests/navigation.py` (31 vérifications vertes, sans compte). Non fait / à savoir :
   - maquette non relue (artefact non ouvert) : rendu fidèle aux docs `css/` et `js/`, pas comparé écran par écran (item « Comparaison » plus bas) ;
   - `showThanks(lignes, onMine?)`, `showBye(lignes, onStay)`, `showBravo(onUndo)` prennent des lignes de texte, pas d'objet ; `.toast` abandonné (aucun usage) ; compteur rouge et pastille de Coup d'pouce : classes CSS prêtes (`.tabbar-btn--pouce`, `.tabbar-btn__count`), le compteur sera posé par `pouce.js` / `home.js` ;
