@@ -10,7 +10,7 @@ Docs written: `supabase/CLAUDE.md`, `js/CLAUDE.md`, `css/CLAUDE.md`, `tests/CLAU
 
 ## Reste
 - [x] Commit + push sur `main` (2026-12-11, demandé par Félicien).
-- [ ] Après push : test en ligne (Chromium réel, compte de test) des vues « Comptes » et « Mon compte » ; `tests/inscription.py` (demande `APE_TEST_CODE`, non relancé).
+- [ ] Après push : test en ligne (Chromium réel, compte de test) des vues « Comptes » et « Mon compte » ; `tests/inscription.py` (demande `APE_TEST_CODE`, non relancé). `comptes.py` et `recuperation_mdp.py --connexion` relancés verts sur le code `?v=18` le 2026-12-13.
 
 ## Notes de session
 - 2026-12-09 : conflits avec la maquette **tranchés en faveur du code** (cahier §14) : espace admin et code d'invitation réservés aux admins, code haché. Rien à changer pour pousser. Plus tard, avec la navigation de la maquette (barre du bas, menu Plus) : « Comptes » et « Mon compte » passent dans Plus et prennent le style de la maquette (liste → fiche d'un compte), mêmes fonctions.

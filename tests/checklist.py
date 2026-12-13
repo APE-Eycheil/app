@@ -51,6 +51,7 @@ def login(page, email, password):
 
 def open_event(page, event_id):
     page.evaluate(f"showView('event', '{event_id}')")
+    page.wait_for_function(f"currentEvent && currentEvent.id === '{event_id}'")
     page.wait_for_selector('.section-card')
 
 
@@ -66,6 +67,16 @@ def find_item(event, text):
     return None
 
 
+def wait_item(page, event_id, text, condition, timeout=8):
+    """Relit la base jusqu'à ce que la tâche remplisse la condition (vraie base : délai variable)."""
+    end = time.time() + timeout
+    while True:
+        item = find_item(fetch_event(page, event_id), text)
+        if condition(item) or time.time() > end:
+            return item
+        page.wait_for_timeout(300)
+
+
 def add_task(page, text):
     box = page.locator('.item-add__input').first
     box.fill(text)
@@ -78,13 +89,15 @@ def run_bureau_creation(page, state, event_date):
     page.evaluate("showView('events')")
     page.click('#btn-new-event')
     page.wait_for_selector('#view-newevent:not([hidden])')
-    page.wait_for_selector('.pick-head')
     page.locator('#newevent-form').get_by_label('Nom', exact=True).fill(state['title'])
     page.locator('#newevent-form').get_by_label('Date (facultative)', exact=True).fill(event_date.isoformat())
+    # « Dernière édition » peut être vide sur la vraie base : on attend les thèmes de l'onglet Modèles.
     page.get_by_role('tab', name='Modèles').click()
+    page.wait_for_selector('.pick-head')
     page.get_by_role('checkbox', name='Tout reprendre : Boissons').first.click()
     page.click('#btn-create-event')
     page.wait_for_selector('#view-event:not([hidden])')
+    page.wait_for_function('currentEvent !== null')
     state['event_id'] = page.evaluate('currentEvent.id')
     event = fetch_event(page, state['event_id'])
     titles = [s['title'].lower() for s in event['sections']]
@@ -116,8 +129,7 @@ def run_bureau_tasks(page, state):
     check('cocher : done, done_at et done_by_name renseignés (profiles!done_by)', done['done'] and done['done_at'] and done['done_by_name'])
     page.locator('#bravo').get_by_role('button', name='Annuler').click()
     page.wait_for_function("!document.querySelector('#bravo')")
-    page.wait_for_timeout(500)
-    undone = find_item(fetch_event(page, event_id), 'Tâche libre')
+    undone = wait_item(page, event_id, 'Tâche libre', lambda i: not i['done'])
     check('Annuler : tâche décochée en base', not undone['done'] and not undone['done_by_name'])
 
     # Éditer : détails et +1 j
@@ -148,7 +160,7 @@ def run_bureau_tasks(page, state):
 def run_bureau_date_change(page, state, new_date):
     event_id = state['event_id']
     open_event(page, event_id)
-    page.get_by_role('button', name='Modifier', exact=True).click()
+    page.get_by_role('button', name='✎ Modifier l\'événement').click()
     page.locator('.sheet input[type=date]').fill(new_date.isoformat())
     page.locator('.sheet').get_by_role('button', name='Enregistrer').click()
     page.wait_for_function("!document.querySelector('.sheet')")
@@ -226,6 +238,7 @@ def run_admin(page, state):
     check('renommer une check-list : titre en base', any(s['title'] == '[TEST] Extra bis' for s in sections))
     extra = page.locator('.section-card', has_text='[TEST] Extra bis')
     extra.get_by_role('button', name='Enregistrer cette check-list comme modèle').click()
+    extra.get_by_role('button', name='Enregistrer', exact=True).click()
     page.wait_for_selector('#event-info:not([hidden])')
     templates = page.evaluate('loadTemplates()')
     check('enregistrer comme modèle : modèle « [TEST] Extra bis » créé (saveSectionAsTemplate)', any(t['title'] == '[TEST] Extra bis' for t in templates))

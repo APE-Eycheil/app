@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = 8082
 BASE = f'http://localhost:{PORT}/'
-PASSWORD = 'motdepasse-test-1'      # celui que pose tests/inscription.py
+PASSWORD = os.environ.get('APE_TEST_PASSWORD', 'motdepasse-test-1')  # sinon celui que pose tests/inscription.py
 NEW_PASSWORD = 'motdepasse-test-2'
 
 URL, KEY = (os.environ[k] for k in ('APE_TEST_URL', 'APE_TEST_KEY'))

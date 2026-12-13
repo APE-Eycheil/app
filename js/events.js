@@ -106,9 +106,15 @@ function renderEvent() {
   renderEventPanel();
 }
 
+// Seul le rechargement le plus récent s'applique (deux lectures peuvent se croiser sur un réseau lent).
+let eventReloadSeq = 0;
+
 async function reloadEvent(eventId = currentEvent.id) {
+  const seq = ++eventReloadSeq;
   try {
-    currentEvent = await loadEventChecklist(eventId);
+    const event = await loadEventChecklist(eventId);
+    if (seq !== eventReloadSeq) return;
+    currentEvent = event;
     if (currentViewName === 'event') renderEvent();
   } catch (e) {
     showMessage('event-error', e.message);

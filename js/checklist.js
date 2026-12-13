@@ -9,7 +9,13 @@ const sectionCards = new Map();
 let lineLibrary = {}; // { titre: [{ text, details, offset_days }] } (loadLineLibrary)
 
 // Remplace la carte d'une check-list et remet les chiffres de l'événement à jour.
+// Un geste fini sur un thème qui n'est plus dans currentEvent (rechargement arrivé pendant l'écriture) :
+// la page relit tout, l'écriture comprise, au lieu de réafficher l'ancien objet.
 function refreshSection(section) {
+  if (!currentEvent || !currentEvent.sections.includes(section)) {
+    if (currentEvent) reloadEvent();
+    return;
+  }
   const card = sectionCards.get(section.id);
   if (card) {
     const fresh = buildSectionCard(section);
@@ -33,7 +39,7 @@ async function addItemToSection(section, fields) {
     reportSectionError(e);
   }
   refreshSection(section);
-  sectionCards.get(section.id).querySelector('.item-add__input').focus();
+  sectionCards.get(section.id)?.querySelector('.item-add__input').focus();
 }
 
 function buildAddItemForm(section) {
