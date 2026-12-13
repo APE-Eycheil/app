@@ -4,7 +4,8 @@ Variables d'environnement (jamais écrites dans le dépôt) :
   APE_TEST_URL, APE_TEST_KEY : URL et clé anon du projet
   APE_TEST_PASSWORD          : mot de passe commun des trois comptes de test
 
-  python tests/checklist.py --admin MAIL --bureau MAIL --membre MAIL
+  python tests/checklist.py --admin MAIL --bureau MAIL --membre MAIL [--en-ligne]
+    --en-ligne : sur l'appli publiée (service worker actif, config.js réel), captures 360 px dans APE_TEST_SHOTS
     admin / bureau / membre : comptes de test validés (mêmes que tests/comptes.py)
 
 Parcours : le bureau crée un événement « [TEST] » depuis un modèle + la dernière édition, ajoute /
@@ -18,7 +19,9 @@ from datetime import date, timedelta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PORT = 8086
-BASE = f'http://localhost:{PORT}/'
+ONLINE = '--en-ligne' in sys.argv
+BASE = 'https://ape-eycheil.github.io/app/' if ONLINE else f'http://localhost:{PORT}/'
+SHOTS = os.environ.get('APE_TEST_SHOTS')  # dossier hors dépôt pour les captures
 REQUIRED = ('APE_TEST_URL', 'APE_TEST_KEY', 'APE_TEST_PASSWORD')
 
 failures = []
@@ -249,6 +252,11 @@ def run_admin(page, state):
     return chosen
 
 
+def shoot(page, name):
+    if SHOTS:
+        page.screenshot(path=os.path.join(SHOTS, f'checklist-{name}.png'), full_page=True)
+
+
 def clean_up(pages, state):
     """Supprime l'événement « [TEST] » (cascade) et les modèles « [TEST] » ; dit ce qui reste."""
     page = pages['admin']
@@ -269,10 +277,13 @@ def run(browser):
     state = {'title': '[TEST] Fête ' + uuid.uuid4().hex[:6]}
     pages, errors = {}, []
     for role in ('bureau', 'membre', 'admin'):
-        # Service worker bloqué : il contournerait la redirection de config.js.
-        page = browser.new_context(viewport={'width': 360, 'height': 740}, service_workers='block').new_page()
+        # Hors ligne : service worker bloqué, il contournerait la redirection de config.js.
+        page = browser.new_context(viewport={'width': 360, 'height': 740}, service_workers='allow' if ONLINE else 'block').new_page()
         page.on('pageerror', lambda e, role=role: errors.append(f'{role} : {e}'))
-        page.route('**/js/config.js*', lambda route: route.fulfill(body=config, content_type='text/javascript'))
+        # Réponses en erreur : affichées (les refus RLS testés en produisent), pas comptées comme échec.
+        page.on('response', lambda r, role=role: print(f'  info {role} : {r.status} {r.request.method} {r.url.split("?")[0]}') if r.status >= 400 else None)
+        if not ONLINE:
+            page.route('**/js/config.js*', lambda route: route.fulfill(body=config, content_type='text/javascript'))
         page.goto(BASE)
         login(page, arg(f'--{role}'), password)
         pages[role] = page
@@ -280,6 +291,7 @@ def run(browser):
     first_date, second_date = today + timedelta(days=20), today + timedelta(days=27)
     try:
         attempt('bureau : création', lambda: run_bureau_creation(pages['bureau'], state, first_date))
+        shoot(pages['bureau'], 'evenement')
         if state.get('event_id'):
             attempt('bureau : tâches', lambda: run_bureau_tasks(pages['bureau'], state))
             attempt('bureau : changement de date', lambda: run_bureau_date_change(pages['bureau'], state, second_date))
@@ -295,6 +307,8 @@ def run(browser):
                     bureau.wait_for_timeout(1500)
                     check('retour au premier plan : page rechargée sans erreur', bureau.locator('.item', has_text='Tâche libre').count() == 1 and bool(before))
                 attempt('bureau : visibilitychange', foreground)
+        for role, page in pages.items():
+            shoot(page, f'fin-{role}')
     finally:
         clean_up(pages, state)
     check('aucune erreur JS', not errors)
@@ -309,6 +323,13 @@ if __name__ == '__main__':
         print('Rien lancé (aucun compte de test).')
         sys.exit(2)
     from playwright.sync_api import sync_playwright
+    if ONLINE:
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            run(browser)
+            browser.close()
+        sys.exit(1 if failures else 0)
     server = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT)], cwd=ROOT,
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(1)
