@@ -17,7 +17,7 @@ if ('serviceWorker' in navigator) {
 
 showView('login');
 if (!initData()) {
-  showMessage('login-error', 'Appli en cours de mise en place : base de données pas encore configurée.');
+  showMessage('login-error', 'Appli en cours de mise en place : base de données pas encore configurée.');
 } else if (isPasswordRecoveryLink()) {
   showView('reset'); // pas de restoreSession : la session du lien ne doit pas ouvrir l'accueil
 } else {

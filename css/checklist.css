@@ -12,7 +12,6 @@
   padding: var(--space-sm) var(--space-md);
   border: none;
   background: transparent;
-  color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -109,7 +108,7 @@
 .pill--tbd {
   border: 1px dashed var(--orange);
   background: var(--orange-bg);
-  color: var(--orange-text);
+  color: var(--orange-bg-text);
 }
 
 .chip--me {
@@ -120,6 +119,12 @@
 .item.item--overdue {
   background: color-mix(in srgb, var(--danger-bg) 45%, transparent);
   box-shadow: inset 3px 0 0 var(--counter);
+}
+
+/* Onglet À faire : nom de la check-list de chaque tâche. */
+.item__section {
+  color: var(--text-2);
+  font-weight: 700;
 }
 
 .item--overdue .item__due {
@@ -221,4 +226,18 @@
   .item-editor__actions .btn {
     padding: 0 var(--space-md);
   }
+}
+
+/* ── Onglet À faire : bloc « Faites (n) » replié ─────────────────────────── */
+.todo-done {
+  margin-top: var(--space-md);
+}
+
+.todo-done__summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap-size);
+  color: var(--text-2);
+  font-weight: 700;
+  cursor: pointer;
 }

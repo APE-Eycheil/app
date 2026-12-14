@@ -62,11 +62,11 @@ async function runAdminAction(action, successMessage) {
 // ── Actions ──────────────────────────────────────────────────────────────────
 // Les actions destructives passent par la confirmation en place (`makeConfirmedAction`, ui.js), jamais par `confirm()`.
 function changeStatus(account, status) {
-  runAdminAction(() => updateProfile(account.id, { status }), `${account.firstname} : ${STATUS_LABELS[status].toLowerCase()}.`);
+  runAdminAction(() => updateProfile(account.id, { status }), `${account.firstname} : ${STATUS_LABELS[status].toLowerCase()}.`);
 }
 
 function changeRole(account, role) {
-  runAdminAction(() => updateProfile(account.id, { role }), `${account.firstname} : ${ROLE_LABELS[role].toLowerCase()}.`);
+  runAdminAction(() => updateProfile(account.id, { role }), `${account.firstname} : ${ROLE_LABELS[role].toLowerCase()}.`);
 }
 
 function makeTreasurer(account) {
@@ -74,7 +74,7 @@ function makeTreasurer(account) {
 }
 
 function setTemporaryPassword(account) {
-  const password = prompt(`Mot de passe provisoire pour ${account.firstname} (8 caractères minimum). Transmets-le-lui ; il devra le changer à sa connexion.`);
+  const password = prompt(`Mot de passe provisoire pour ${account.firstname} (8 caractères minimum). Transmets-le-lui ; il devra le changer à sa connexion.`);
   if (password === null) return;
   runAdminAction(() => adminSetPassword(account.id, password), `Mot de passe provisoire posé pour ${account.firstname}.`);
 }
@@ -101,7 +101,7 @@ function makeRoleSelect(account) {
     if (confirmation) confirmation.remove();
     if (account.role === 'admin' && role !== 'admin') {
       select.value = account.role;
-      confirmation = makeConfirmedAction(`Passer ${account.firstname} en ${ROLE_LABELS[role].toLowerCase()}`, `Retirer le rôle administrateur à ${account.firstname} ?`, 'Oui, retirer', () => changeRole(account, role));
+      confirmation = makeConfirmedAction(`Passer ${account.firstname} en ${ROLE_LABELS[role].toLowerCase()}`, `Retirer le rôle administrateur à ${account.firstname} ?`, 'Oui, retirer', () => changeRole(account, role));
       wrap.append(confirmation);
     } else {
       changeRole(account, role);
@@ -118,13 +118,13 @@ function makeAccountActions(account) {
   row.className = 'btn-row';
   if (account.status === 'valide') {
     if (!isSelf) row.append(makeActionButton('Mot de passe provisoire', () => setTemporaryPassword(account), 'btn--admin'));
-    if (!account.is_treasurer) row.append(makeConfirmedAction('Désigner trésorier', `Transmettre le droit de trésorier à ${account.firstname} ? L'actuel trésorier le perd.`, 'Oui, transmettre', () => makeTreasurer(account)));
-    if (!isSelf) row.append(makeConfirmedAction('Désactiver', `Désactiver le compte de ${account.firstname} ? Il ne pourra plus se connecter.`, 'Oui, désactiver', () => changeStatus(account, 'desactive')));
+    if (!account.is_treasurer) row.append(makeConfirmedAction('Désigner trésorier', `Transmettre le droit de trésorier à ${account.firstname} ? L'actuel trésorier le perd.`, 'Oui, transmettre', () => makeTreasurer(account)));
+    if (!isSelf) row.append(makeConfirmedAction('Désactiver', `Désactiver le compte de ${account.firstname} ? Il ne pourra plus se connecter.`, 'Oui, désactiver', () => changeStatus(account, 'desactive')));
   } else {
     row.append(makeActionButton('Réactiver', () => changeStatus(account, 'valide'), 'btn--admin'));
   }
   if (!isSelf && account.status !== 'valide') {
-    row.append(makeConfirmedAction('Supprimer', `Supprimer définitivement le compte de ${account.firstname} ?`, 'Oui, supprimer', () => deleteAccount(account)));
+    row.append(makeConfirmedAction('Supprimer', `Supprimer définitivement le compte de ${account.firstname} ?`, 'Oui, supprimer', () => deleteAccount(account)));
   }
   return row;
 }
@@ -144,7 +144,7 @@ function makeAccountPills(account) {
 function openAccountSheet(account) {
   const meta = document.createElement('p');
   meta.className = 'account-meta';
-  meta.textContent = `${account.email} · inscrit le ${formatDateTime(account.created_at)} · dernière connexion : ${formatDateTime(account.last_sign_in_at)}`;
+  meta.textContent = `${account.email} · inscrit le ${formatDateTime(account.created_at)} · dernière connexion : ${formatDateTime(account.last_sign_in_at)}`;
   const content = [makeAccountPills(account), meta];
   if (account.status === 'valide' && account.id !== currentProfile.id) content.push(makeRoleSelect(account));
   content.push(makeAccountActions(account));
@@ -172,7 +172,7 @@ function makeAccountRow(account) {
     buttons.className = 'btn-row account-row__pending';
     buttons.append(
       makeActionButton('Valider', () => changeStatus(account, 'valide'), 'btn--accent'),
-      makeConfirmedAction('Refuser', `Refuser la demande de ${account.firstname} ?`, 'Oui, refuser', () => changeStatus(account, 'refuse'))
+      makeConfirmedAction('Refuser', `Refuser la demande de ${account.firstname} ?`, 'Oui, refuser', () => changeStatus(account, 'refuse'))
     );
     row.append(summary, buttons);
   } else {
@@ -193,9 +193,9 @@ function describeAuditEntry(entry, firstnames) {
   const target = entry.details.prenom ? ` — ${entry.details.prenom}` : '';
   const labels = { ...STATUS_LABELS, ...ROLE_LABELS };
   let change = '';
-  if (entry.action === 'prenom') change = ` : ${entry.details.avant} → ${entry.details.apres}`;
-  else if (entry.action === 'tresorier') change = entry.details.apres ? ' : oui' : ' : non';
-  else if (entry.details.apres) change = ` : ${labels[entry.details.avant] || ''} → ${labels[entry.details.apres]}`;
+  if (entry.action === 'prenom') change = ` : ${entry.details.avant} → ${entry.details.apres}`;
+  else if (entry.action === 'tresorier') change = entry.details.apres ? ' : oui' : ' : non';
+  else if (entry.details.apres) change = ` : ${labels[entry.details.avant] || ''} → ${labels[entry.details.apres]}`;
   return `${formatDateTime(entry.created_at)} · ${actor} · ${AUDIT_LABELS[entry.action] || entry.action}${target}${change}`;
 }
 
@@ -239,7 +239,7 @@ async function onAdminCodeSubmit(event) {
   event.preventDefault();
   const form = event.target;
   await runAdminAction(() => setInviteCode(document.getElementById('admin-code').value),
-    'Code d\'invitation changé. L\'ancien ne marche plus : communique le nouveau aux membres.');
+    'Code d\'invitation changé. L\'ancien ne marche plus : communique le nouveau aux membres.');
   if (document.getElementById('admin-error').hidden) form.reset();
 }
 

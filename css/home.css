@@ -58,6 +58,10 @@
   stroke-linejoin: round;
 }
 
+.home-pouce__icon svg {
+  stroke: var(--orange-bg-text);
+}
+
 /* Prochain événement : carte pleine couleur d'accent. */
 .home-next {
   border: none;
@@ -99,4 +103,15 @@
 .home-mine__head h2 {
   margin: 0;
   font-size: 1.0625rem;
+}
+
+/* ── À prendre en priorité ───────────────────────────────────────────────── */
+.home-take__title {
+  margin-top: var(--space-lg);
+}
+
+.home-take .item__main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }

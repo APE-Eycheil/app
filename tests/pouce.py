@@ -63,16 +63,20 @@ def run(page):
     check('accueil : « 3 tâches attendent quelqu\'un »', '3 tâches attendent quelqu\'un' in page.inner_text('.home-pouce'))
     check('accueil : compteur rouge sur l\'onglet', page.inner_text('#tab-pouce .tabbar-btn__count') == '3')
     check('accueil : prochain événement (pas le terminé)', 'Fête' in page.inner_text('.home-next') and 'Dans 5 jours' in page.inner_text('.home-next'))
-    rows = page.locator('#home-content .item')
-    check('accueil : 2 coups de pouce en cours (faite et événement terminé exclus), en retard d\'abord',
-          rows.count() == 2 and 'Affiches' in rows.nth(0).inner_text() and rows.nth(0).get_attribute('class').count('item--overdue') == 1)
+    takes = page.locator('.home-take')
+    check('accueil : « À prendre en priorité », 3 tâches, la plus urgente d\'abord',
+          'À prendre en priorité' in page.inner_text('#home-content') and takes.count() == 3 and 'Commander les jus' in takes.nth(0).inner_text()
+          and 'item--overdue' in takes.nth(0).get_attribute('class') and takes.nth(1).get_by_role('button', name='Je participe aussi').count() == 1)
+    rows = page.locator('#home-content .item:not(.home-take)')
+    check('accueil : 3 coups de pouce en cours (faite exclue, événement terminé gardé), en retard d\'abord',
+          rows.count() == 3 and 'Affiches' in rows.nth(0).inner_text() and 'Ancienne' in rows.nth(1).inner_text() and rows.nth(0).get_attribute('class').count('item--overdue') == 1)
     rows.nth(0).locator('.item__text').click()
     check('accueil : toucher le texte ouvre l\'événement', page.evaluate('currentViewName') == 'event')
     page.evaluate("showView('home')")
     page.wait_for_selector('.home-pouce')
     page.get_by_role('checkbox', name='Cocher : Affiches').click()
     page.wait_for_selector('#bravo')
-    check('accueil : cocher appelle setItemDone, ligne retirée, Bravo', calls(page, 'setItemDone')[0][1:] == ['m1', True] and page.locator('#home-content .item').count() == 1)
+    check('accueil : cocher appelle setItemDone, ligne retirée, Bravo', calls(page, 'setItemDone')[0][1:] == ['m1', True] and rows.count() == 2)
     page.locator('#bravo').get_by_role('button', name='Annuler').click()
     page.wait_for_function("calls.filter(c => c[0] === 'setItemDone').length === 2")
     check('accueil : Annuler décoche', calls(page, 'setItemDone')[1][1:] == ['m1', False])
@@ -106,7 +110,7 @@ def run(page):
     # ── Mes coups de pouce ──
     panel = page.inner_text('#pouce-panel')
     check('mine : bandeau 1 finalisé, « Fait le »', page.locator('.pouce-banner__count').inner_text() == '1' and 'coup de pouce finalisé' in panel and 'Fait le' in panel)
-    check('mine : en cours = Affiches, Caisse, Commander (pas l\'événement terminé)', page.locator('.pouce-card:not(.pouce-card--done)').count() == 3 and 'Ancienne' not in panel)
+    check('mine : en cours = Affiches, Caisse, Ancienne (événement terminé gardé), Commander', page.locator('.pouce-card:not(.pouce-card--done)').count() == 4 and 'Ancienne' in panel)
     page.locator('.pouce-card', has_text='Caisse').get_by_role('button', name='C\'est fait').click()
     page.wait_for_selector('#bravo')
     check('mine : « C\'est fait » : setItemDone, carte verte, Bravo', page.locator('.pouce-card--done').count() == 2)
@@ -120,10 +124,25 @@ def run(page):
     page.wait_for_function("calls.filter(c => c[0] === 'claimItem').length === 2")
     check('mine : « Finalement, je reste » reprend la ligne', calls(page, 'claimItem')[1][1] == 'm1' and page.locator('.pouce-card', has_text='Affiches').count() == 1)
 
+    # ── Accueil : prendre en direct ──
+    page.evaluate("showView('home')")
+    page.wait_for_selector('.home-take')
+    page.locator('.home-take', has_text='Chéquier').locator('.item__text').click()
+    page.wait_for_selector('.sheet')
+    check('accueil : toucher une tâche à prendre ouvre son détail', 'Vie de l\'asso' in page.inner_text('.sheet'))
+    page.keyboard.press('Escape')
+    page.locator('.home-take', has_text='Chéquier').get_by_role('button', name='Je m\'en occupe').click()
+    page.wait_for_selector('.popup')
+    check('accueil : « Je m\'en occupe » direct : claimItem + popup Merci', calls(page, 'claimItem')[-1][1] == 'o3' and 'Merci Test' in page.inner_text('.popup'))
+    page.get_by_role('button', name='Mes coups de pouce').last.click()
+    page.wait_for_selector('.pouce-banner')
+    check('accueil : Merci › Mes coups de pouce ouvre la vue', page.evaluate('currentViewName') == 'pouce' and page.get_by_role('tab', name='Mes coups de pouce').get_attribute('aria-selected') == 'true')
+
     # Vide
     page.evaluate("open_.length = 0; mine_.length = 0; showView('home')")
     page.wait_for_selector('.home-pouce')
-    check('accueil vide : messages, pas de compteur', 'Rien n\'attend personne' in page.inner_text('.home-pouce') and page.locator('#tab-pouce .tabbar-btn__count').count() == 0)
+    check('accueil vide : messages, pas de compteur, pas de bloc à prendre', 'Rien n\'attend personne\u00a0: merci\u00a0!' in page.inner_text('.home-pouce')
+          and page.locator('#tab-pouce .tabbar-btn__count').count() == 0 and page.locator('.home-take').count() == 0)
 
     check('360 px : pas de défilement horizontal', page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'))
     check('aucune erreur JS', not errors)

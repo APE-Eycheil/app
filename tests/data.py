@@ -102,7 +102,7 @@ def run_logic(page):
           r['calls'][0]['table'] == 'rpc:create_event' and step(r, 'args') == [{'p_event': {'title': '[TEST] Loto', 'type': 'loto', 'start_date': '2027-03-12', 'start_time': None},
                                                                                  'p_sections': [{'title': 'Caisse', 'template_id': None, 'items': [{'text': 'Fonds', 'details': None, 'offset_days': -3}]}]}])
     r = ev("{ items: [{ data: null, error: { code: '42501', message: 'new row violates row-level security policy' } }] }, () => saveItem({ section_id: 's', text: 'x' })")
-    check('erreur 42501 traduite en français', r.get('error') == 'Action refusée : tes droits ne le permettent pas.')
+    check('erreur 42501 traduite en français', r.get('error') == 'Action refusée\u00a0: tes droits ne le permettent pas.')
     for label, err in (('RPC', "{ code: '23505', message: 'Un modèle porte déjà ce titre.' }"),
                        ('index', "{ code: '23505', message: 'duplicate key value violates unique constraint \"templates_title_unique\"' }")):
         r = ev("{ items: [{ data: null, error: " + err + " }] }, () => saveItem({ section_id: 's', text: 'x' })")
@@ -144,8 +144,8 @@ def run_logic(page):
     ], error: null }] }"""
     r = ev(open_items + ", () => loadOpenItems()")
     check('loadOpenItems : à personne, ou ouverte à tous sans moi', [i['id'] for i in r['value']] == ['libre', 'tous'])
-    check('loadOpenItems : non faites, événements ouverts, plus urgentes d\'abord',
-          step(r, 'eq') == ['done', False] and step(r, 'in') == ['sections.events.status', ['a_venir', 'en_cours']]
+    check('loadOpenItems : non faites, événements non annulés (terminés compris), plus urgentes d\'abord',
+          step(r, 'eq') == ['done', False] and step(r, 'neq') == ['sections.events.status', 'annule']
           and step(r, 'order') == ['due_date', {'ascending': True, 'nullsFirst': False}])
     check('loadOpenItems : événement et check-list à plat', r['value'][0]['event'] == {'id': 'e1'} and r['value'][0]['section_title'] == 'Caisse' and 'sections' not in r['value'][0])
 

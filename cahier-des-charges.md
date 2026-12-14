@@ -69,7 +69,7 @@ Priorités : **P1** = indispensable au premier test, **P2** = important, **P3** 
 - Ligne : **texte**, **détails** (le « comment », facultatif), **qui** (un ou plusieurs comptes, et/ou des prénoms de personnes sans compte, ou « à désigner »), **échéance** (facultative, affichée en **J-x** et en date), **fait / pas fait** (qui l'a coché, quand).
 - **Lecture et modification faciles (exigence de Félicien)** : une ligne se lit d'un coup d'œil (case, texte, prénoms, J-x) ; une ligne **en retard** est mise en évidence ; toucher le texte ouvre la ligne en place pour la modifier ; un champ « Ajouter une ligne » en bas de chaque thème (Entrée = ligne suivante) ; réordonner ; supprimer.
 - Bouton **« Je m'en occupe »** sur toute ligne « à désigner ».
-- Vues : la **page de l'événement** (tous les thèmes) ; **Mes coups de pouce en cours** à l'accueil (ce qui m'est confié, en retard d'abord).
+- Vues : la **page de l'événement**, onglet **« À faire »** ouvert en premier (toutes les tâches non faites de toutes ses check-lists, en retard d'abord, puis par échéance ; les faites repliées en bas) puis onglet **« Check-lists »** (tous les thèmes) ; **Mes coups de pouce en cours** à l'accueil (ce qui m'est confié, en retard d'abord).
 - Historique : qui a coché / décoché / pris une ligne, et quand (`item_log`).
 - Statuts réduits à **fait / pas fait** (au lieu de à faire / en cours / fait / bloqué) et pas de priorité : « en cours » se lit par la personne désignée, un blocage s'écrit dans les détails.
 - Import initial des tâches actuelles de `taches/suivi.md` : hors événement → « Vie de l'asso ».
@@ -382,7 +382,12 @@ Repères : fin 2026 = phase 1 testée par le bureau ; janvier-février 2027 = ph
 - À l'écran : « tâche » au lieu de « ligne », « check-list » au lieu de « liste » (§5.2).
 - Kermesse 2027 : samedi 5 juin, parc de l'IME (réunion du 2026-11-12).
 - Après l'audit du plan : un membre ne se met que sur une tâche libre ou « ouverte à tous » ; les échéances suivent la date de l'événement (chaque tâche garde son J-x, recalculé si la date change ou est fixée plus tard) ; tâches hors événement dans un événement permanent **« Vie de l'asso »** ; le bureau **modifie un événement** (titre, type, date, heure, lieu, statut, suppression) et **renomme / supprime une check-list**, avec confirmation.
-- Choix de l'agent (même jour) : un événement sort de Coup d'pouce quand le bureau le passe à « terminé » (pas à sa date : les tâches J+1 à J+7 restent proposées) ; type « vente » ajouté (chocolats, fleurs…).
+- Choix de l'agent (même jour) : type « vente » ajouté (chocolats, fleurs…). ~~Un événement sort de Coup d'pouce quand il est « terminé »~~ : remplacé le 2026-12-14.
+
+**Décidé le 2026-12-14 (Félicien, après ses tests à la main)**
+- **Coup d'pouce = la page pour savoir où aider** : toutes les tâches non faites à prendre (sans personne, ou ouvertes à tous sans moi), **événements terminés compris** (une tâche oubliée ne disparaît jamais ; seuls les événements annulés sortent), et plus tard les créneaux incomplets (phase 3).
+- Page d'un événement : onglet **« À faire »** en premier et ouvert par défaut (tâches non faites de toutes les check-lists, en retard d'abord ; « Faites (n) » replié en bas), puis « Check-lists », « Historique ».
+- Accueil : sous le bouton Coup d'pouce, les **3 tâches à prendre les plus urgentes**, chacune avec « Je m'en occupe » en direct (sans ouvrir Coup d'pouce) ; « Mes coups de pouce en cours » reste à l'accueil.
 
 **Reste à trancher**
 1. ~~Photos de justificatifs~~ : la personne qui a saisi, le trésorier et les administrateurs (2026-12-09).

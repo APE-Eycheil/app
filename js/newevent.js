@@ -65,7 +65,7 @@ function buildPickCard(group) {
     else newEvent.openGroups.add(group);
     renderPickPanel();
   });
-  head.append(makeCheckbox(`Tout reprendre : ${group.title}`, state, () => {
+  head.append(makeCheckbox(`Tout reprendre : ${group.title}`, state, () => {
     group.items.forEach(item => { item.checked = state !== true; });
     renderPickPanel();
   }), toggle);
@@ -77,7 +77,7 @@ function buildPickCard(group) {
       const main = makeElement('div', 'item__main');
       main.append(makeElement('span', 'item__text', item.text), makeElement('div', 'item__meta', ''));
       main.lastChild.append(makeElement('span', 'item__due', describePickedDue(item)));
-      row.append(makeCheckbox(`Reprendre : ${item.text}`, item.checked, () => { item.checked = !item.checked; renderPickPanel(); }), main);
+      row.append(makeCheckbox(`Reprendre : ${item.text}`, item.checked, () => { item.checked = !item.checked; renderPickPanel(); }), main);
       list.append(row);
     });
     card.append(list);
@@ -91,7 +91,7 @@ function renderPickPanel() {
   const toolbar = makeElement('div', 'btn-row');
   toolbar.append(makeButton('Tout cocher', 'btn--link', () => { groups.forEach(group => group.items.forEach(item => { item.checked = true; })); renderPickPanel(); }),
     makeButton('Tout décocher', 'btn--link', () => { groups.forEach(group => group.items.forEach(item => { item.checked = false; })); renderPickPanel(); }));
-  const emptyText = newEvent.pickTab === 'last' ? 'Pas de dernière édition pour ce type : pars d\'un modèle.' : 'Aucun modèle.';
+  const emptyText = newEvent.pickTab === 'last' ? 'Pas de dernière édition pour ce type : pars d\'un modèle.' : 'Aucun modèle.';
   panel.replaceChildren(...(groups.length ? [toolbar, ...groups.map(buildPickCard)] : [makeElement('p', 'empty', emptyText)]));
   makeTabs(document.getElementById('newevent-tabs'), PICK_TABS, newEvent.pickTab, id => { newEvent.pickTab = id; renderPickPanel(); });
   const sections = mergeSections([...newEvent.groups.last, ...newEvent.groups.models]);
@@ -104,7 +104,7 @@ function renderLessons() {
   const box = document.getElementById('newevent-lessons');
   const edition = newEvent.lastEdition;
   box.hidden = !(edition && edition.lessons);
-  box.replaceChildren(...(box.hidden ? [] : [makeElement('h2', '', `Leçons de la dernière fois : ${edition.title}`), makeElement('p', 'history-text', edition.lessons)]));
+  box.replaceChildren(...(box.hidden ? [] : [makeElement('h2', '', `Leçons de la dernière fois : ${edition.title}`), makeElement('p', 'history-text', edition.lessons)]));
 }
 
 // Charge la dernière édition du type et remet la sélection par défaut (dernière édition cochée, modèles non).

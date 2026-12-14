@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════════════════════
 // ÉVÉNEMENTS — vue `events` (cartes) et vue `event` (en-tête, chiffres, onglets, feuille « Modifier »).
-// Le contenu des onglets : checklist.js (Checklist), history.js (Historique).
+// Le contenu des onglets : todo.js (À faire, par défaut), checklist.js (Check-lists), history.js (Historique).
 // ═══════════════════════════════════════════════════════════════════════════════
 const EVENT_TYPE_LABELS = {
   loto: 'Loto', noel: 'Fête de Noël', kermesse: 'Kermesse', vtc: 'Vide ta chambre',
@@ -8,10 +8,10 @@ const EVENT_TYPE_LABELS = {
 };
 const EVENT_STATUS_LABELS = { a_venir: 'À venir', en_cours: 'En cours', termine: 'Terminé', annule: 'Annulé' };
 const CLOSED_EVENT_STATUSES = ['termine', 'annule'];
-const EVENT_TABS = [{ id: 'checklist', label: 'Checklist' }, { id: 'history', label: 'Historique' }];
+const EVENT_TABS = [{ id: 'todo', label: 'À faire' }, { id: 'checklist', label: 'Check-lists' }, { id: 'history', label: 'Historique' }];
 
 let currentEvent = null;
-let currentEventTab = 'checklist';
+let currentEventTab = 'todo';
 
 // ── Textes communs ───────────────────────────────────────────────────────────
 // « mar. 8 déc. à 19h30 · salle des fêtes »
@@ -95,7 +95,8 @@ function renderEventTabs() {
 
 function renderEventPanel() {
   const panel = document.getElementById('event-panel');
-  if (currentEventTab === 'checklist') renderChecklist(panel, currentEvent);
+  if (currentEventTab === 'todo') renderTodo(panel, currentEvent);
+  else if (currentEventTab === 'checklist') renderChecklist(panel, currentEvent);
   else renderHistory(panel, currentEvent);
 }
 
@@ -126,7 +127,8 @@ async function initEvent(eventId) {
   showMessage('event-info', '');
   if (!currentEvent || currentEvent.id !== eventId) {
     currentEvent = null;
-    currentEventTab = 'checklist';
+    currentEventTab = 'todo';
+    isTodoDoneOpen = false;
     openItemId = null;
     collapsedSectionIds.clear();
     document.getElementById('event-header').replaceChildren();
@@ -176,7 +178,7 @@ function openEventSheet() {
   });
   const body = openSheet('Modifier l\'événement', form);
   if (!isAsso) {
-    body.append(makeConfirmedAction('Supprimer l\'événement', `Supprimer « ${event.title} » avec ses check-lists et tâches ? C'est définitif.`, 'Oui, supprimer', async () => {
+    body.append(makeConfirmedAction('Supprimer l\'événement', `Supprimer « ${event.title} » avec ses check-lists et tâches ? C'est définitif.`, 'Oui, supprimer', async () => {
       try {
         await deleteEvent(event.id);
         closeSheet();

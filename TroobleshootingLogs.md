@@ -43,3 +43,8 @@ Pièges rencontrés et post-mortems : ce qui a cassé, pourquoi, comment l'évit
 - **Symptôme** : sur la vraie base, « Annuler » du bandeau Bravo ne décoche rien ; la tâche est à l'écran mais absente de `currentEvent` (compteurs faux, gestes suivants perdus).
 - **Cause** : rouvrir un événement déjà chargé affiche l'ancien `currentEvent` pendant que `reloadEvent` relit la base ; un geste fait dans cet intervalle écrit dans l'ancien objet, puis la relecture (partie avant l'écriture) remplace `currentEvent` sans lui. Invisible avec les faux serveurs (réponse immédiate), réel en 4G.
 - **À faire** : `refreshSection` relit tout si le thème n'est plus dans `currentEvent` ; `reloadEvent` n'applique que la lecture la plus récente (`js/checklist.js`, `js/events.js`, `?v=18`). Un test sur la vraie base attend `currentEvent.id` puis relit la base en boucle plutôt qu'un délai fixe.
+
+## Thème sombre : titres des cartes d'événement noirs sur fond sombre
+- **Symptôme** : sur Android en thème sombre (2026-12-14), « Vie de l'asso », « Fête de Noël 2026 » presque invisibles ; rien en thème clair.
+- **Cause** : la carte est un `<button>` ; un contrôle ne prend pas la couleur de la page (couleur système, noire), et le clair la masquait.
+- **À faire** : `css/reset.css` donne `color: inherit; font: inherit` à `button, input, textarea, select` ; regarder chaque nouvelle vue aussi en sombre.

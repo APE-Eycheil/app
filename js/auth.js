@@ -28,7 +28,7 @@ async function enterWith(profile) {
     refusal = REFUSAL_MESSAGES[profile.status];
   } else if (profile.must_change_password) {
     showView('reset'); // sans currentProfile : ni barre ni accueil tant que le mot de passe est provisoire
-    showMessage('reset-info', 'Mot de passe provisoire : choisis ton propre mot de passe pour continuer.');
+    showMessage('reset-info', 'Mot de passe provisoire : choisis ton propre mot de passe pour continuer.');
   } else {
     currentProfile = profile;
     showView('home');
@@ -58,7 +58,7 @@ async function onLoginSubmit(event) {
     );
     showMessage('login-error', await enterWith(await loadOwnProfile()));
   } catch (e) {
-    showMessage('login-error', 'Connexion impossible : e-mail ou mot de passe incorrect.');
+    showMessage('login-error', 'Connexion impossible : e-mail ou mot de passe incorrect.');
   }
 }
 
@@ -116,7 +116,7 @@ async function onResetSubmit(event) {
       await logout();
       showMessage('login-info', 'Mot de passe changé. Connecte-toi avec le nouveau.');
     } catch (e) {
-      showMessage('reset-error', RESET_ERROR_MESSAGES[e.code] || 'Changement impossible : le lien a peut-être expiré. Redemande un lien.');
+      showMessage('reset-error', RESET_ERROR_MESSAGES[e.code] || 'Changement impossible : le lien a peut-être expiré. Redemande un lien.');
     }
   }
 }

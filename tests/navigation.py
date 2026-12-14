@@ -86,7 +86,7 @@ def run(page):
 
     # Popups
     page.evaluate("window.fakeCalls.length = 0; showThanks(['Acheter les gobelets', 'pour le 5 juin'], () => fakeCalls.push('mine'))")
-    check('Merci : prénom et résumé', page.locator('.popup h2').inner_text() == 'Merci Test !' and 'gobelets' in page.inner_text('.popup__recap'))
+    check('Merci : prénom et résumé', page.locator('.popup h2').inner_text() == 'Merci Test\u00a0!' and 'gobelets' in page.inner_text('.popup__recap'))
     page.get_by_role('button', name='Mes coups de pouce').click()
     check('Merci : « Mes coups de pouce » appelle le rappel et ferme', page.evaluate('fakeCalls') == ['mine'] and page.locator('#popup-layer').is_hidden())
     page.evaluate("showBye(['Acheter les gobelets'], () => fakeCalls.push('stay'))")

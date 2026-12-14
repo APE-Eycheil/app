@@ -15,7 +15,6 @@ const REORDERABLE_TABLES = ['sections', 'items', 'templates', 'template_items'];
 // Personnes d'une tâche : comptes désignés et auteur de la coche (prénoms).
 const ITEM_PEOPLE = 'item_assignees(profile_id, profiles(firstname)), done_by_profile:profiles!done_by(firstname)';
 const ITEM_EVENT = 'sections!inner(title, events!inner(id, title, type, start_date, status))';
-const OPEN_EVENT_STATUSES = ['a_venir', 'en_cours'];
 
 // ── Mise en forme des lignes lues ────────────────────────────────────────────
 // item.assignees = [{ id, firstname }], item.done_by_name = prénom de qui a coché.
@@ -152,7 +151,7 @@ async function setItemAssignees(itemId, profileIds, otherPeople) {
 
 // position = rang dans ids.
 async function savePositions(table, ids) {
-  if (!REORDERABLE_TABLES.includes(table)) throw new Error(`Table non réordonnable : ${table}`);
+  if (!REORDERABLE_TABLES.includes(table)) throw new Error(`Table non réordonnable : ${table}`);
   await Promise.all(ids.map((id, index) => expectRows(db.from(table).update({ position: index }).eq('id', id))));
 }
 
@@ -165,12 +164,13 @@ async function loadMyItems() {
   return items.map(item => withEvent(withPeople(item)));
 }
 
-// Coup d'pouce : tâches non faites des événements ouverts, à personne (ni compte ni prénom),
+// Coup d'pouce : tâches non faites des événements non annulés (terminés compris : une tâche non faite
+// ne disparaît jamais), à personne (ni compte ni prénom),
 // ou ouvertes à tous sans moi. Les plus urgentes d'abord (sans date à la fin).
 async function loadOpenItems() {
   const [items, me] = await Promise.all([
     runQuery(db.from('items').select(`*, ${ITEM_PEOPLE}, ${ITEM_EVENT}`)
-      .eq('done', false).in('sections.events.status', OPEN_EVENT_STATUSES)
+      .eq('done', false).neq('sections.events.status', 'annule')
       .order('due_date', { ascending: true, nullsFirst: false })),
     loadOwnId()
   ]);

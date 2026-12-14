@@ -55,6 +55,8 @@ def login(page, email, password):
 def open_event(page, event_id):
     page.evaluate(f"showView('event', '{event_id}')")
     page.wait_for_function(f"currentEvent && currentEvent.id === '{event_id}'")
+    page.wait_for_selector('.todo-list, #event-panel .empty')
+    page.get_by_role('tab', name='Check-lists').click()
     page.wait_for_selector('.section-card')
 
 

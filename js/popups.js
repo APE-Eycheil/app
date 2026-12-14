@@ -85,16 +85,16 @@ function showThanks(lines, onMine) {
     spark.style.setProperty('--angle', i * 45 + 'deg');
     icon.append(spark);
   }
-  const buttons = [makeButton('Super !', 'btn--accent', closeSheet)];
+  const buttons = [makeButton('Super !', 'btn--accent', closeSheet)];
   if (onMine) buttons.unshift(makeButton('Mes coups de pouce', '', () => { closeSheet(); onMine(); }));
-  openPopup(icon, `Merci ${currentProfile.firstname} !`, lines, buttons);
+  openPopup(icon, `Merci ${currentProfile.firstname} !`, lines, buttons);
 }
 
 // Ton sans reproche. onStay : « Finalement, je reste » (reprend la tâche ou le créneau).
 function showBye(lines, onStay) {
   const icon = makeElement('div', 'popup__icon popup__icon--wave');
   icon.append(makeElement('span', '', '👋'));
-  openPopup(icon, 'C\'est noté, à une prochaine fois !', lines, [
+  openPopup(icon, 'C\'est noté, à une prochaine fois !', lines, [
     makeButton('Finalement, je reste', '', () => { closeSheet(); onStay(); }),
     makeButton('D\'accord', 'btn--accent', closeSheet)
   ]);
@@ -107,7 +107,7 @@ function showBravo(onUndo) {
   const banner = makeElement('div', 'bravo');
   banner.id = 'bravo';
   banner.setAttribute('role', 'status');
-  banner.append(makeElement('span', '', 'Bravo !'), makeButton('Annuler', '', () => { banner.remove(); onUndo(); }));
+  banner.append(makeElement('span', '', 'Bravo !'), makeButton('Annuler', '', () => { banner.remove(); onUndo(); }));
   document.body.append(banner);
   bravoTimer = setTimeout(() => banner.remove(), 6000);
 }

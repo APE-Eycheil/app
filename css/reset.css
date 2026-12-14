@@ -4,6 +4,13 @@
   padding: 0;
 }
 
+/* Les contrôles ne prennent pas d'eux-mêmes la couleur ni la police de la page
+   (un <button> resterait noir en thème sombre). */
+button, input, textarea, select {
+  color: inherit;
+  font: inherit;
+}
+
 [hidden] {
   display: none !important;
 }

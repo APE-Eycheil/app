@@ -28,7 +28,7 @@
   padding: 14px var(--space-md);
   border-radius: var(--radius);
   background: var(--orange-bg);
-  color: var(--orange-text);
+  color: var(--orange-bg-text);
 }
 
 .pouce-intro strong {

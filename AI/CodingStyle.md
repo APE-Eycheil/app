@@ -18,6 +18,7 @@ Résoudre exactement la demande, rien de plus. Avant d'écrire, chercher le méc
 - **Seuls `js/data.js` et `js/data-*.js` appellent Supabase.** Les vues appellent leurs fonctions (`loadEvents()`, `saveItem()`…).
 - Pas de style inline sauf valeur calculée. Valeur répétée → variable CSS.
 - HTML sémantique : `<button type="button">` pour les actions, `<label for>` sur chaque champ, `aria-label` sur un bouton à icône seule, focus visible.
+- Textes à l'écran : espace insécable (vrai caractère U+00A0, pas `&nbsp;` ni `\u00a0`) avant `!` `?` `:` `;` `»` et après `«`, sinon le signe peut passer seul à la ligne.
 - Mobile d'abord (≥ 360 px), cibles tactiles ≥ 44 px, thème clair/sombre automatique.
 - Découper un fichier au-delà de ~300 lignes.
 

@@ -8,7 +8,7 @@ let arrivedByRecoveryLink = false;
 // ── Outils communs ───────────────────────────────────────────────────────────
 // Erreurs de la base traduites ; celles de nos triggers et RPC sont déjà en français.
 const DATABASE_ERROR_MESSAGES = {
-  '42501': 'Action refusée : tes droits ne le permettent pas.',
+  '42501': 'Action refusée : tes droits ne le permettent pas.',
   '23502': 'Texte vide ou trop long.',
   '23514': 'Texte vide ou trop long.',
   '23505': 'Déjà enregistré.'
@@ -33,7 +33,7 @@ async function runQuery(query) {
 // D'où le .select() et le compte des lignes touchées.
 async function expectRows(query, expected = 1) {
   const rows = await runQuery(query.select());
-  if (rows.length !== expected) throw new Error('Action refusée, ou élément supprimé entre-temps : recharge la page.');
+  if (rows.length !== expected) throw new Error('Action refusée, ou élément supprimé entre-temps : recharge la page.');
   return rows;
 }
 
@@ -49,7 +49,7 @@ function pickFields(object, fields) {
 
 async function loadOwnId() {
   const { data: { session } } = await db.auth.getSession();
-  if (!session) throw new Error('Session expirée : reconnecte-toi.');
+  if (!session) throw new Error('Session expirée : reconnecte-toi.');
   return session.user.id;
 }
 

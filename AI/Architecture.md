@@ -25,11 +25,11 @@ templates ─< template_items          (sections.template_id = modèle d'origine
 - **Tâche = ligne de liste = `items`.** Pas de table de tâches ni de listes à part ; les champs de courses (magasin, quantité, prix, `expense_id`) s'ajoutent à `items` en phase 2.
 - Échéance relative (`offset_days`, J-x) sur `items` comme sur `template_items` ; `items.due_date` en découle (trigger), suit la date de l'événement et reste nulle tant qu'elle n'est pas fixée. J = `events.start_date`.
 - Tâches hors événement : événement permanent « Vie de l'asso » (type `asso`, sans date), créé par 0008 et protégé par la base (0009 : ni supprimé, ni daté, ni clos, type fixe).
-- Événement ouvert = statut ni terminé ni annulé : Coup d'pouce et l'accueil ne montrent que ceux-là.
+- Événement ouvert = statut ni terminé ni annulé : la carte « Prochain événement » de l'accueil et l'ordre de la liste. Coup d'pouce, lui, prend tout événement **non annulé** (terminés compris : une tâche non faite ne disparaît jamais).
 - Appliquer un modèle / enregistrer un thème comme modèle : fonctions SQL `apply_template`, `save_section_as_template` (security invoker : les RLS s'appliquent, une seule transaction).
 - « Qui » : comptes dans `item_assignees` + `items.other_people` (prénoms sans compte : parents occasionnels, mamans qui cuisinent).
 - Droits : tout compte validé lit tout, ajoute des lignes, modifie le texte, se désigne et se retire lui-même, coche une ligne à lui ou à personne ; créer/modifier un événement, un thème, un modèle, ouvrir une ligne à tous : bureau / admin ; désigner quelqu'un d'autre ou cocher une ligne confiée à d'autres (actions « Admin ») : admin seulement ; supprimer une ligne : son auteur, ou bureau / admin. Détail : `supabase/CLAUDE.md` (Invariants).
-- **Coup d'pouce** = pas de table : les lignes non faites des événements à venir sans personne, ou ouvertes à tous (`items.open_to_all`). **Bibliothèque de lignes** = pas de table non plus : textes déjà utilisés dans les thèmes de même titre.
+- **Coup d'pouce** = pas de table : les lignes non faites des événements non annulés, sans personne, ou ouvertes à tous (`items.open_to_all`) ; plus tard aussi les créneaux incomplets (phase 3) : c'est la page « où aider ». **Bibliothèque de lignes** = pas de table non plus : textes déjà utilisés dans les thèmes de même titre.
 - Créer un événement en reprenant la dernière édition du même type (`events.type`) et / ou des modèles : la page compose la sélection, `create_event` écrit tout en une transaction.
 - Journal d'un événement = `item_log` de ses lignes (`actor_id` ≠ `profile_id` quand un admin agit pour quelqu'un).
 - Données réelles (fête de Noël vitrine) : insérées dans la base, jamais dans le dépôt ; seuls les modèles génériques sont des fichiers.

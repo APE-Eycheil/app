@@ -8,7 +8,8 @@ let poucePanel = 'take';
 let poucePending = []; // tâches à prendre
 let pouceMine = [];    // mes tâches, faites comprises
 
-const isOpenEvent = item => !CLOSED_EVENT_STATUSES.includes(item.event.status);
+// Une tâche non faite reste proposée même si son événement est terminé ; seul un événement annulé la retire.
+const isNotCancelled = item => item.event.status !== 'annule';
 const listParticipants = item => item.assignees.length + item.other_people.length;
 
 // Pastille rouge sur l'onglet Coup d'pouce ; 0 = masquée.
@@ -38,18 +39,22 @@ function listOwnersOrNobody(item) {
   return listOwners(item).join(', ') || 'Personne pour l\'instant';
 }
 
-async function takeItem(item) {
-  showMessage('pouce-error', '');
+// Prendre une tâche (Coup d'pouce ou accueil) : `onTaken` réaffiche la vue appelante, puis popup Merci.
+async function takeItem(item, errorId, onTaken) {
+  showMessage(errorId, '');
   try {
     await claimItem(item.id);
     item.assignees.push({ id: currentProfile.id, firstname: currentProfile.firstname });
-    poucePending = poucePending.filter(entry => entry !== item);
-    pouceMine.push(item);
-    renderPouce();
-    showThanks([item.text, describeItemWhen(item)], () => showPouceTab('mine'));
+    onTaken();
+    // Déjà sur Coup d'pouce : on change d'onglet sans relire (ni nouvelle entrée d'historique).
+    showThanks([item.text, describeItemWhen(item)], () => (currentViewName === 'pouce' ? showPouceTab('mine') : showView('pouce', 'mine')));
   } catch (e) {
-    showMessage('pouce-error', e.message);
+    showMessage(errorId, e.message);
   }
+}
+
+function makeTakeButton(item, errorId, onTaken) {
+  return makeButton(item.open_to_all ? 'Je participe aussi' : 'Je m\'en occupe', 'item__claim', () => takeItem(item, errorId, onTaken));
 }
 
 function buildTakeCard(item) {
@@ -60,7 +65,11 @@ function buildTakeCard(item) {
     makeElement('span', 'item__due', formatDue(item)),
     makeButton('Lire le détail ›', 'btn--link', () => openItemDetail(item)));
   const foot = makeElement('div', 'pouce-card__foot');
-  foot.append(makeButton(item.open_to_all ? 'Je participe aussi' : 'Je m\'en occupe', 'item__claim', () => takeItem(item)));
+  foot.append(makeTakeButton(item, 'pouce-error', () => {
+    poucePending = poucePending.filter(entry => entry !== item);
+    pouceMine.push(item);
+    renderPouce();
+  }));
   card.append(body, foot);
   return card;
 }
@@ -68,11 +77,11 @@ function buildTakeCard(item) {
 function renderTake(panel) {
   const events = [...new Map(poucePending.map(item => [item.event.id, item.event])).values()]; // ordre d'urgence conservé
   const intro = makeElement('div', 'pouce-intro');
-  intro.append(makeElement('strong', '', 'Personne ne s\'en occupe encore'), makeElement('span', '', 'Touchez une carte pour lire le détail, puis « Je m\'en occupe ».'));
+  intro.append(makeElement('strong', '', 'Personne ne s\'en occupe encore'), makeElement('span', '', 'Touchez une carte pour lire le détail, puis « Je m\'en occupe ».'));
   panel.replaceChildren(...(events.length ? [intro, ...events.flatMap(event => [
     makeElement('h2', '', event.title),
     ...poucePending.filter(item => item.event.id === event.id).map(buildTakeCard)
-  ])] : [makeElement('p', 'empty', 'Rien à prendre pour l\'instant : merci !')]));
+  ])] : [makeElement('p', 'empty', 'Rien à prendre pour l\'instant : merci !')]));
 }
 
 // ── Mes coups de pouce ───────────────────────────────────────────────────────
@@ -143,11 +152,11 @@ function buildMineCard(item) {
 }
 
 function renderMine(panel) {
-  const current = pouceMine.filter(item => !item.done && isOpenEvent(item));
+  const current = pouceMine.filter(item => !item.done && isNotCancelled(item));
   const finished = pouceMine.filter(item => item.done);
   const banner = makeElement('div', 'pouce-banner');
   banner.append(makeElement('span', 'pouce-banner__count', String(finished.length)),
-    makeElement('span', '', finished.length ? `coup${finished.length > 1 ? 's' : ''} de pouce finalisé${finished.length > 1 ? 's' : ''}, bravo !` : 'Pas encore de coup de pouce finalisé.'));
+    makeElement('span', '', finished.length ? `coup${finished.length > 1 ? 's' : ''} de pouce finalisé${finished.length > 1 ? 's' : ''}, bravo !` : 'Pas encore de coup de pouce finalisé.'));
   panel.replaceChildren(banner, makeElement('h2', '', 'En cours'),
     ...(current.length ? current.map(buildMineCard) : [makeElement('p', 'empty', 'Rien en cours.')]),
     makeElement('h2', '', 'Finalisés'),

@@ -93,6 +93,27 @@ def run(page):
 
     # ── Page d'un événement ──
     cards.nth(0).click()
+    page.wait_for_selector('.todo-list')
+
+    # ── Onglet À faire (par défaut) ──
+    check('À faire : onglet par défaut, puis Check-lists, Historique',
+          page.locator('#event-tabs .tab').all_inner_texts() == ['À faire', 'Check-lists', 'Historique']
+          and page.get_by_role('tab', name='À faire').get_attribute('aria-selected') == 'true' and page.locator('.section-card').count() == 0)
+    check('À faire : en retard d\'abord, puis échéance, sans date à la fin',
+          page.locator('.todo-list .item__text').all_inner_texts() == ['Commander les jus', 'Frigo', 'Gobelets', 'Nappes'])
+    check('À faire : nom de la check-list sur chaque tâche', page.locator('.todo-list .item__section').all_inner_texts() == ['Boissons'] * 4)
+    check('À faire : pas de bloc « Faites » sans tâche faite', page.locator('.todo-done').count() == 0)
+    page.get_by_role('checkbox', name='Cocher : Commander les jus').click()
+    page.wait_for_selector('#bravo')
+    check('À faire : tâche cochée passée dans « Faites (1) », repliée', page.locator('.todo-list').first.locator('.item').count() == 3
+          and page.locator('.todo-done__summary').inner_text() == 'Faites (1)' and not page.locator('.todo-done').evaluate('d => d.open'))
+    page.locator('.todo-done__summary').click()
+    check('À faire : « Faites » déplié montre la tâche', page.locator('.todo-done .item--done').count() == 1)
+    page.locator('#bravo').get_by_role('button', name='Annuler').click()
+    page.wait_for_function("calls.filter(c => c[0] === 'setItemDone').length === 2")
+    check('À faire : Annuler la remet en haut', page.locator('.todo-list .item__text').first.inner_text() == 'Commander les jus' and page.locator('.todo-done').count() == 0)
+    page.evaluate("calls.length = 0")
+    page.get_by_role('tab', name='Check-lists').click()
     page.wait_for_selector('.section-card')
     check('événement : titre dans la barre du haut', page.inner_text('#topbar-title') == '[TEST] Fête')
     check('événement : chiffres 4 à faire, dont 2 en retard', page.locator('.stat__value').all_inner_texts() == ['4'] and page.locator('.stat__late').inner_text() == 'dont 2 en retard')
@@ -247,18 +268,19 @@ def run(page):
 
     # Historique
     page.evaluate("showView('event', 'e1')")
-    page.wait_for_selector('.section-card')
+    page.wait_for_selector('.todo-list')
+    check('nouvelle ouverture d\'un événement : onglet À faire', page.get_by_role('tab', name='À faire').get_attribute('aria-selected') == 'true')
     page.get_by_role('tab', name='Historique').click()
     page.wait_for_selector('.log-list')
     check('historique : leçons, dernière édition, journal', 'Leçons de Noël 2025' in page.inner_text('#event-panel') and 'Prévoir plus de cakes' in page.inner_text('#event-panel')
-          and 'Lucille a coché « Gobelets »' in page.inner_text('.log-list') and 'Quelqu\'un a créé' in page.inner_text('.log-list'))
+          and 'Lucille a coché «\u00a0Gobelets\u00a0»' in page.inner_text('.log-list') and 'Quelqu\'un a créé' in page.inner_text('.log-list'))
     page.get_by_label('Ce qui a marché').fill('Bien')
     page.get_by_label('Ce qui a marché').blur()
     page.wait_for_function("calls.some(c => c[0] === 'saveEvent' && c[1].lessons === 'Bien')")
     check('historique : leçons enregistrées par le bureau', True)
 
     # Retour au premier plan : rechargement
-    page.get_by_role('tab', name='Checklist').click()
+    page.get_by_role('tab', name='Check-lists').click()
     page.evaluate("window.reloads = 0; const original = loadEventChecklist; loadEventChecklist = async id => { reloads++; return original(id); };")
     page.evaluate("Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true }); document.dispatchEvent(new Event('visibilitychange'))")
     page.wait_for_function('reloads >= 1')

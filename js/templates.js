@@ -59,13 +59,13 @@ function buildStepRow(template, step) {
     }
     redrawTemplate(template);
   });
-  remove.setAttribute('aria-label', `Supprimer l'étape « ${step.text} »`);
+  remove.setAttribute('aria-label', `Supprimer l'étape « ${step.text} »`);
   row.append(text, details, makeOffsetEditor(step.offset_days, formatStepOffset(step), offset => saveStep(template, step, { offset_days: offset }, true)), remove);
   return row;
 }
 
 function buildAddStepForm(template) {
-  return makeAddForm('Ajouter une étape…', `Ajouter une étape à « ${template.title} »`, async text => {
+  return makeAddForm('Ajouter une étape…', `Ajouter une étape à « ${template.title} »`, async text => {
     try {
       template.template_items.push(await saveTemplateItem({ template_id: template.id, text, position: template.template_items.length }));
     } catch (e) {
@@ -95,7 +95,7 @@ function buildTemplateCard(template) {
     });
     card.append(makeField('Nom du modèle', title));
     steps.append(...template.template_items.map(step => buildStepRow(template, step)));
-    card.append(steps, buildAddStepForm(template), makeConfirmedAction('Supprimer ce modèle', `Supprimer le modèle « ${template.title} » et ses ${template.template_items.length} étapes ? Les événements déjà créés ne changent pas.`, 'Oui, supprimer', async () => {
+    card.append(steps, buildAddStepForm(template), makeConfirmedAction('Supprimer ce modèle', `Supprimer le modèle « ${template.title} » et ses ${template.template_items.length} étapes ? Les événements déjà créés ne changent pas.`, 'Oui, supprimer', async () => {
       try {
         await deleteTemplate(template.id);
         templates = templates.filter(entry => entry !== template);

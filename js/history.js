@@ -36,7 +36,7 @@ function buildLastEditionCard(lastEdition) {
 function describeLogEntry(entry) {
   const actor = entry.actor_name || 'Quelqu\'un';
   const target = entry.profile_name && entry.profile_id !== entry.actor_id ? entry.profile_name : null; // comptes comparés, pas les prénoms (homonymes)
-  const task = `« ${entry.item_text} »`;
+  const task = `« ${entry.item_text} »`;
   const phrases = {
     cree: `${actor} a créé l'événement`,
     coche: `${actor} a coché ${task}`,

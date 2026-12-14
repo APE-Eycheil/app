@@ -100,7 +100,7 @@ async function releaseForMe(item, section) {
 
 // ── Feuille « Qui s'en occupe… » (admin) ─────────────────────────────────────
 async function openAssigneesSheet(item, section) {
-  const body = openSheet('Qui s\'en occupe ?');
+  const body = openSheet('Qui s\'en occupe ?');
   try {
     const profiles = await loadProfiles();
     const form = makeElement('form', 'sheet-form');
@@ -215,10 +215,11 @@ function buildItemEditor(item, section) {
 }
 
 // ── Ligne fermée ─────────────────────────────────────────────────────────────
-function buildItem(item, section) {
+// `showSection` : nom de la check-list en tête des infos (onglet À faire, où les tâches sont mêlées).
+function buildItem(item, section, showSection = false) {
   const isOpen = openItemId === item.id;
   const li = makeElement('li', 'item' + (item.done ? ' item--done' : '') + (isOverdue(item) ? ' item--overdue' : '') + (isOpen ? ' item--open' : ''));
-  const box = makeCheckbox(`${item.done ? 'Décocher' : 'Cocher'} : ${item.text}`, item.done, () => toggleItemDone(item, section));
+  const box = makeCheckbox(`${item.done ? 'Décocher' : 'Cocher'} : ${item.text}`, item.done, () => toggleItemDone(item, section));
   if (!canCheckItem(item)) box.setAttribute('aria-disabled', 'true'); // pas `disabled` : le toucher explique pourquoi
 
   const main = makeElement('div', 'item__main');
@@ -229,6 +230,7 @@ function buildItem(item, section) {
   const meta = makeElement('div', 'item__meta');
   const owners = listOwners(item);
   const myName = currentProfile.firstname;
+  if (showSection) meta.append(makeElement('span', 'item__section', section.title));
   meta.append(...(owners.length ? owners.map(name => makeElement('span', 'chip' + (name === myName && item.assignees.some(isMe) ? ' chip--me' : ''), name)) : [makeElement('span', 'pill pill--tbd', 'à désigner')]));
   if (item.open_to_all) meta.append(makeElement('span', 'pill pill--info', 'ouvert à tous'));
   if (item.offset_days !== null) meta.append(makeElement('span', 'item__due', formatDue(item)));

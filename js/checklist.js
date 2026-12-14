@@ -8,7 +8,8 @@ const collapsedSectionIds = new Set(); // check-lists repliées, le temps de la 
 const sectionCards = new Map();
 let lineLibrary = {}; // { titre: [{ text, details, offset_days }] } (loadLineLibrary)
 
-// Remplace la carte d'une check-list et remet les chiffres de l'événement à jour.
+// Remplace la carte d'une check-list (onglet À faire : tout le panneau, une tâche cochée y change de place)
+// et remet les chiffres de l'événement à jour.
 // Un geste fini sur un thème qui n'est plus dans currentEvent (rechargement arrivé pendant l'écriture) :
 // la page relit tout, l'écriture comprise, au lieu de réafficher l'ancien objet.
 function refreshSection(section) {
@@ -17,7 +18,8 @@ function refreshSection(section) {
     return;
   }
   const card = sectionCards.get(section.id);
-  if (card) {
+  if (currentEventTab === 'todo') renderEventPanel();
+  else if (card) {
     const fresh = buildSectionCard(section);
     card.replaceWith(fresh);
     sectionCards.set(section.id, fresh);
@@ -43,7 +45,7 @@ async function addItemToSection(section, fields) {
 }
 
 function buildAddItemForm(section) {
-  return makeAddForm('Ajouter une tâche…', `Ajouter une tâche à « ${section.title} »`, text => addItemToSection(section, { text }));
+  return makeAddForm('Ajouter une tâche…', `Ajouter une tâche à « ${section.title} »`, text => addItemToSection(section, { text }));
 }
 
 // « Déjà utilisées dans cette check-list : » + puces « + texte » (textes absents de la carte).
@@ -52,7 +54,7 @@ function fillLineLibrary(section, element) {
   const lines = (lineLibrary[section.title] || []).filter(line => !present.includes(line.text)).slice(0, 8);
   element.replaceChildren();
   if (lines.length) {
-    element.append(makeElement('p', 'form-note', 'Déjà utilisées dans cette check-list :'));
+    element.append(makeElement('p', 'form-note', 'Déjà utilisées dans cette check-list :'));
     lines.forEach(line => element.append(makeButton('+ ' + line.text, 'chip chip--add', () => addItemToSection(section, line))));
   }
 }
@@ -103,12 +105,12 @@ function buildTemplateForm(section, actions) {
     try {
       const taken = (await loadTemplates()).some(template => template.title.trim().toLowerCase() === title.toLowerCase());
       if (taken) {
-        error.textContent = `Un modèle « ${title} » existe déjà : choisis un autre titre.`;
+        error.textContent = `Un modèle « ${title} » existe déjà : choisis un autre titre.`;
         input.focus();
       } else {
         await saveSectionAsTemplate(section.id, title);
         refreshSection(section);
-        showMessage('event-info', `Modèle « ${title} » enregistré.`);
+        showMessage('event-info', `Modèle « ${title} » enregistré.`);
       }
     } catch (e) {
       error.textContent = e.message;
@@ -123,7 +125,7 @@ function buildSectionActions(section) {
   actions.append(
     makeButton('Renommer', 'btn--link', () => buildRenameForm(section, actions)),
     makeButton('Enregistrer cette check-list comme modèle', 'btn--link', () => buildTemplateForm(section, actions)),
-    makeConfirmedAction('Supprimer cette check-list', `Supprimer « ${section.title} » et ses ${section.items.length} tâches ? C'est définitif.`, 'Oui, supprimer', () => removeSection(section))
+    makeConfirmedAction('Supprimer cette check-list', `Supprimer « ${section.title} » et ses ${section.items.length} tâches ? C'est définitif.`, 'Oui, supprimer', () => removeSection(section))
   );
   return actions;
 }
@@ -166,7 +168,7 @@ function buildSectionCard(section) {
 async function openAddSectionSheet() {
   const emptyForm = makeElement('form', 'sheet-form');
   const name = Object.assign(document.createElement('input'), { type: 'text', maxLength: 120, required: true });
-  emptyForm.append(makeField('Check-list vide : nom', name), makeButton('Créer', 'btn--primary', () => emptyForm.requestSubmit()));
+  emptyForm.append(makeField('Check-list vide : nom', name), makeButton('Créer', 'btn--primary', () => emptyForm.requestSubmit()));
   emptyForm.addEventListener('submit', async event => {
     event.preventDefault();
     try {
