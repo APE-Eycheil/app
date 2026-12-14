@@ -19,11 +19,12 @@ Docs written: `js/CLAUDE.md` (table, Accès aux données, Accueil, Coup d'pouce,
 - [x] `tests/pouce.py` : accueil « À prendre en priorité » (3 max, prendre en direct + Merci, bloc absent si vide).
 - [x] Ajouté à `tests/events_ui.py` : onglet À faire par défaut, ordre (retard, échéance, sans date), nom de check-list, cocher → passe dans « Faites (n) », Annuler (« Tout est fait » non testé) ; ligne de `tests/CLAUDE.md` à jour.
 - [x] `tests/checklist.py` : `open_event` passe sur « Check-lists ».
-- [ ] Relancer `tests/checklist.py` en local puis `--en-ligne` (après push) : pas lancé le 2026-12-14, `APE_TEST_PASSWORD` absent de la session.
+- [ ] `python tests/checklist.py --admin MAIL --bureau MAIL --membre MAIL` puis même commande avec `--en-ligne` (v19 en ligne) : pas lancé le 2026-12-14, `APE_TEST_PASSWORD` absent de la session (à demander à Félicien ; comptes « [TEST] » Adèle admin, Bruno bureau, Maya membre, e-mails en base).
 - [ ] Sur la vraie base : « Noter ventes et restes » et « Bilan » (Noël, terminé) apparaissent dans Coup d'pouce et sur l'accueil.
-- [ ] Après push (`?v=19`) : test à la main de Félicien, thème sombre compris.
+- [ ] Test à la main de Félicien sur la v19 en ligne (poussée le 2026-12-14, `aad6755`), thème sombre compris : accueil (« 2 tâches attendent quelqu'un », bloc « À prendre en priorité »), cartes d'événement lisibles, Noël ouvert sur « À faire » (2 tâches, « Faites (38) » replié), bandeau de Coup d'pouce lisible.
 
 ## Notes de session
 - Cause du « Coup d'pouce vide » vu par Félicien : seules tâches non faites = les 2 de Noël, importé « terminé » ; l'ancienne règle cachait les événements terminés.
-- « Tâches en cours sur l'accueil » : déjà là (« Mes coups de pouce en cours ») ; compris comme : les tâches à prendre se prennent en direct depuis l'accueil. À confirmer à la relecture.
+- « Tâches en cours sur l'accueil » : déjà là (« Mes coups de pouce en cours ») ; compris comme : les tâches à prendre se prennent en direct depuis l'accueil. Question posée à Félicien, pas de réponse : à confirmer avec ses retours.
+- Captures clair / sombre : script jetable du scratchpad (perdu au /clear) ; refaire avec Playwright `color_scheme='dark'` + FAKES de `tests/events_ui.py` et `tests/pouce.py`.
 - 2026-12-14 : codé ; tests sans compte verts (utils 45, navigation 32, events_ui 63, newevent 21, pouce 30, data 68) ; captures 360 px clair / sombre de toutes les vues regardées : en plus des titres, bandeau « Personne ne s'en occupe encore », pastille « à désigner » et icône du bouton Coup d'pouce illisibles en sombre → jeton `--orange-bg-text`.
